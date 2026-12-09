@@ -13,6 +13,7 @@ use App\Models\Post;
 use App\Models\ReactionType;
 use App\Models\User;
 use App\Models\UserReaction;
+use App\Services\CommentService;
 use Database\Seeders\ReactionTypeSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -468,4 +469,69 @@ it('an orphan promoted to a root gets no breakout offset', function () {
     expect($html)->toContain('id="comment-'.$orphan->hashid.'"');
     // A promoted root is not indented.
     expect($html)->not->toContain('--reply-pad');
+});
+
+/** The tree scrolls to the new comment by its anchor, so the event has to carry the hashid. */
+it('posting a comment or a reply hands the tree the anchor of the new comment', function () {
+    $post = threadPost();
+    config(['orbita.antispam.comment_cooldown' => 0]);
+    $root = threadComment($post, 'comentario raiz');
+    $reader = User::factory()->createOne(['username' => 'leitor_ancora', 'email_verified_at' => now()]);
+
+    actingAs($reader);
+
+    Livewire::test('comment-form', ['postId' => $post->id])
+        ->set('content', 'Comentario que deve ser ancorado.')
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertDispatched('comment-created', function (string $name, array $params) use ($post) {
+            $comment = Comment::query()->where('content', 'Comentario que deve ser ancorado.')->firstOrFail();
+
+            return $params['postId'] === $post->id
+                && $params['parentId'] === null
+                && $params['hashid'] === $comment->hashid;
+        });
+
+    Livewire::test('comment-form', ['postId' => $post->id, 'parentId' => $root->id])
+        ->set('content', 'Resposta que deve ser ancorada.')
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertDispatched('comment-created', function (string $name, array $params) use ($root) {
+            $reply = Comment::query()->where('content', 'Resposta que deve ser ancorada.')->firstOrFail();
+
+            return $params['parentId'] === $root->id && $params['hashid'] === $reply->hashid;
+        });
+});
+
+it('the tree takes the anchor along with comment-created and listens for it', function () {
+    $post = threadPost();
+    $fresh = threadComment($post, 'comentario recem postado');
+
+    $tree = Livewire::test('comment-tree', ['postId' => $post->id, 'allowComments' => true])
+        ->assertSeeHtml('x-on:comment-created.window="$event.detail.postId === '.$post->id.' && anchorComment($event.detail.hashid)"')
+        ->dispatch('comment-created', postId: $post->id, parentId: null, commentId: $fresh->id, hashid: $fresh->hashid);
+
+    expect(implode('', $tree->effects['islandFragments'] ?? []))->toContain('comment-'.$fresh->hashid);
+});
+
+/** Saving an edit lands on the edited comment, on the page it lives on, not the top of the post. */
+it('editing a comment redirects to its anchor', function () {
+    config(['orbita.comments.per_page' => 2, 'orbita.comments.edit_time_limit' => 0]);
+    $post = threadPost();
+
+    $edited = threadComment($post, 'comentario antigo para editar');
+    threadComment($post, 'comentario 2');
+    threadComment($post, 'comentario 3');
+
+    actingAs($post->user);
+
+    $expected = app(CommentService::class)->permalinkFor($edited, $post);
+
+    expect($expected)->toContain('?comentarios=2')->toEndWith('#comment-'.$edited->hashid);
+
+    Livewire::test('comment-form', ['editHashid' => $edited->hashid])
+        ->set('content', 'comentario editado')
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertRedirect($expected);
 });

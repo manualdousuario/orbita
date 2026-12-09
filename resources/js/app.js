@@ -728,6 +728,22 @@ document.addEventListener('livewire:navigated', () => {
     }
 });
 
+function flashComment(item) {
+    const row = item.firstElementChild?.firstElementChild ?? item;
+    const primary = getComputedStyle(document.documentElement).getPropertyValue('--color-primary-500').trim() || '#6366f1';
+    const tint = `color-mix(in srgb, ${primary} 16%, transparent)`;
+    const clear = `color-mix(in srgb, ${primary} 0%, transparent)`;
+
+    row.animate(
+        [
+            { backgroundColor: tint, boxShadow: `0 0 0 8px ${tint}`, borderRadius: '6px' },
+            { backgroundColor: tint, boxShadow: `0 0 0 8px ${tint}`, borderRadius: '6px', offset: 0.4 },
+            { backgroundColor: clear, boxShadow: `0 0 0 8px ${clear}`, borderRadius: '6px' },
+        ],
+        { duration: 2600, easing: 'ease-out' },
+    );
+}
+
 const TOAST_TIMEOUT = 6000;
 let toastTimer = null;
 
@@ -1010,24 +1026,66 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
-            let target = null;
             try {
-                target = document.querySelector(hash);
+                document.querySelector(hash);
             } catch {
                 return;
             }
 
+            const target = await this.findOrLoadMore(hash);
+            if (!target) {
+                return;
+            }
+
+            target.scrollIntoView({ block: 'start' });
+
+            if (target.id.startsWith('comment-')) {
+                flashComment(target);
+            }
+        },
+
+        async findOrLoadMore(selector) {
+            let target = document.querySelector(selector);
+
             for (let i = 0; i < 20 && !target; i++) {
                 const more = this.$el.querySelector('[x-ref="more"]');
                 if (!more) {
-                    return;
+                    return null;
                 }
                 more.click();
                 await new Promise((resolve) => setTimeout(resolve, 300));
-                target = document.querySelector(hash);
+                target = document.querySelector(selector);
             }
 
-            target?.scrollIntoView({ block: 'start' });
+            return target;
+        },
+
+        async anchorComment(hashid) {
+            if (!hashid) {
+                return;
+            }
+
+            const id = `comment-${hashid}`;
+            const selector = `#${CSS.escape(id)}`;
+
+            let target = null;
+            for (let i = 0; i < 25 && !target; i++) {
+                await new Promise((resolve) => setTimeout(resolve, 120));
+                target = document.querySelector(selector);
+            }
+
+            target ??= await this.findOrLoadMore(selector);
+            if (!target) {
+                return;
+            }
+
+            const url = new URL(window.location.href);
+            url.hash = id;
+            history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+            flashComment(target);
         },
 
         destroy() {

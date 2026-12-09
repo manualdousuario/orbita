@@ -87,7 +87,7 @@ new class extends Component
     }
 
     #[On('comment-created')]
-    public function onCommentCreated(int $postId, ?int $parentId = null, ?int $commentId = null): void
+    public function onCommentCreated(int $postId, ?int $parentId = null, ?int $commentId = null, ?string $hashid = null): void
     {
         if ($postId !== $this->postId) {
             $this->skipRender();
@@ -333,7 +333,8 @@ new class extends Component
     }
 }; ?>
 
-<div class="space-y-4" x-data="infiniteUrl">
+<div class="space-y-4" x-data="infiniteUrl"
+     x-on:comment-created.window="$event.detail.postId === {{ $postId }} && anchorComment($event.detail.hashid)">
     @island('comment-toolbar')
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">

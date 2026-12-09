@@ -13,8 +13,9 @@ use Livewire\WithFileUploads;
  * CommentService, which enforces antispam, nesting depth and the edit window.
  *
  * Create/reply posts inline: on success it dispatches `comment-created` so the
- * comment-tree reloads without a full page reload. Edit mode (mounted with a
- * comment hashid) redirects back to the post after saving.
+ * comment-tree reloads without a full page reload, and the tree scrolls to the new
+ * comment. Edit mode (mounted with a comment hashid) redirects to the comment's
+ * permalink (its page and #comment- anchor) after saving.
  */
 new class extends Component
 {
@@ -150,10 +151,7 @@ new class extends Component
                 return;
             }
 
-            $this->redirectRoute('posts.show', [
-                'hashid' => $comment->post->hashid,
-                'slug' => $comment->post->slug,
-            ]);
+            $this->redirect($service->permalinkFor($comment, $comment->post));
 
             return;
         }
@@ -192,7 +190,13 @@ new class extends Component
 
         $this->dispatch('editor-reset')->el('.markdown-editor');
 
-        $this->dispatch('comment-created', postId: $this->postId, parentId: $this->parentId, commentId: (int) $comment->id);
+        $this->dispatch(
+            'comment-created',
+            postId: $this->postId,
+            parentId: $this->parentId,
+            commentId: (int) $comment->id,
+            hashid: (string) $comment->hashid,
+        );
 
         if ($this->isReply) {
             $this->dispatch('reply-posted', parentId: $this->parentId);
