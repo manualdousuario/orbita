@@ -113,6 +113,11 @@
         </ul>
     </div>
 
+    <div x-show="mode === 'preview' && preview" x-cloak x-html="preview"
+         class="md-content {{ $previewClass }} text-gray-800 dark:text-gray-200"></div>
+    <p x-show="mode === 'preview' && !preview" x-cloak
+       class="{{ $previewClass }} font-serif text-lg italic text-gray-500 dark:text-gray-400">Nada para pré-visualizar.</p>
+
     @if ($allowImage)
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
             Ao inserir uma imagem, o cursor fica dentro de <code class="font-mono">![ ]</code>:
@@ -120,10 +125,4 @@
             imagem for apenas decorativa.
         </p>
     @endif
-
-    <div x-show="mode === 'preview'" x-cloak
-         class="md-content {{ $previewClass }} rounded-md border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100">
-        <template x-if="preview"><div x-html="preview"></div></template>
-        <p x-show="!preview" class="italic text-gray-500 dark:text-gray-400">Nada para pré-visualizar.</p>
-    </div>
 </div>
