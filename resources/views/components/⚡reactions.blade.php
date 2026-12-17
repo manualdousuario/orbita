@@ -171,108 +171,132 @@ new class extends Component
 @php
     $reactor = auth()->user();
     $canReact = $reactor !== null && ! $reactor->isPendingActivation();
+    // Staff act on content through their own menu; reporting to themselves is noise.
+    $canReport = $canReact && ! $reactor->isStaff();
     $gateUrl = $reactor !== null
         ? route('verification.notice')
         : route('login', ['redirect_to' => url()->current()]);
     $gateVerb = $reactor !== null ? 'Ative sua conta para reagir' : 'Entrar para reagir';
+
+    $types = collect($this->available)->keyBy('slug');
+    $position = $types->keys()->flip();
+    $likeSlug = $types->first(fn ($t) => \App\Support\ReactionIcon::isLike($t['emoji']))['slug'] ?? $types->keys()->first();
+    $mine = $userReaction !== null ? $types->get($userReaction) : null;
+    $mineColor = $mine ? (\App\Support\ReactionIcon::color($mine['emoji']) ?? null) : null;
+
+    // Most popular first; ties keep the admin's display order.
+    $sorted = array_filter($reactions, fn ($n) => $n > 0);
+    uksort($sorted, fn ($a, $b) => [$sorted[$b], $position[$a] ?? PHP_INT_MAX] <=> [$sorted[$a], $position[$b] ?? PHP_INT_MAX]);
+    $total = array_sum($sorted);
+    $summaryLabel = $total.' '.($total === 1 ? 'reação' : 'reações').': '
+        .collect($sorted)->map(fn ($n, $slug) => ($types[$slug]['name'] ?? $slug).' '.$n)->implode(', ');
+
+    // In the comment row the menu sits near the left edge on small screens; in post rows it sits near the right.
+    $menuSide = $type === 'comment' ? 'left-0 sm:left-auto sm:right-0' : 'right-0';
 @endphp
 
 <div class="contents">
-    <div class="flex flex-wrap items-center gap-2 text-sm">
+    <div class="-ml-2 flex w-full min-w-0 items-center gap-1 text-sm sm:mr-auto sm:w-auto">
     @if ($announcement !== '')
         <p role="status" aria-live="polite" class="sr-only">{{ $announcement }}</p>
     @endif
 
-    @if ($showSummary && ! empty($reactions))
-        @foreach ($reactions as $slug => $n)
-            @php
-                $name = collect($this->available)->firstWhere('slug', $slug)['name'] ?? $slug;
-                $mine = $userReaction === $slug;
-            @endphp
-
-            @if ($canReact)
-                <button type="button" wire:click="react('{{ $slug }}')"
-                        aria-pressed="{{ $mine ? 'true' : 'false' }}"
-                        aria-label="{{ $name }} ({{ $n }})"
-                        @class([
-                            'inline-flex min-h-8 items-center gap-1 rounded-full border px-2 font-mono text-sm tabular-nums transition data-loading:opacity-50 data-loading:pointer-events-none',
-                            'border-primary-300 bg-primary-50 text-primary-700 dark:border-primary-700 dark:bg-primary-950 dark:text-primary-300' => $mine,
-                            'border-transparent bg-gray-100 text-gray-600 hover:border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-gray-600' => ! $mine,
-                        ])>
-                    <span aria-hidden="true" class="font-sans">{{ $this->emojiMap[$slug] ?? '•' }}</span>{{ $n }}
-                </button>
-            @else
-                <a href="{{ $gateUrl }}" rel="nofollow" aria-label="{{ $gateVerb }} - {{ $name }} ({{ $n }})"
-                   class="inline-flex min-h-8 items-center gap-1 rounded-full border border-transparent bg-gray-100 px-2 font-mono text-sm tabular-nums text-gray-600 hover:border-gray-300 dark:bg-gray-800 dark:text-gray-300 dark:hover:border-gray-600">
-                    <span aria-hidden="true" class="font-sans">{{ $this->emojiMap[$slug] ?? '•' }}</span>{{ $n }}
-                </a>
-            @endif
-        @endforeach
-    @endif
-
     @if ($canReact)
-        <div class="relative" x-data="{ open: false }" @keydown.escape="open = false; $refs.trigger.focus()">
-            <button type="button" x-ref="trigger" @click="open = !open"
-                    @class([
-                        'inline-flex items-center gap-1.5 rounded-md text-sm font-medium text-gray-500 transition data-loading:pointer-events-none data-loading:opacity-50 dark:text-gray-400',
-                        'justify-center bg-gray-100 p-3.5 hover:bg-gray-100 hover:text-gray-900 dark:bg-gray-800 dark:hover:bg-gray-800 dark:hover:text-gray-100' => $compact,
-                        'min-w-6 justify-center px-1 py-3 hover:text-primary-600 dark:hover:text-primary-400' => ! $compact,
-                    ])
-                    aria-haspopup="true" :aria-expanded="open ? 'true' : 'false'"
-                    aria-label="{{ $userReaction ? 'Alterar reação' : 'Reagir' }}">
-                <x-heroicon-o-face-smile class="h-4 w-4" aria-hidden="true" />
+        <div class="relative"
+             x-data="{
+                 open: false,
+                 hover: window.matchMedia('(hover: hover)').matches,
+                 quiet: false,
+                 timer: null,
+                 show() { clearTimeout(this.timer); this.open = true },
+                 hide() { clearTimeout(this.timer); this.timer = setTimeout(() => this.open = false, 200) },
+             }"
+             @mouseenter="hover && show()" @mouseleave="hover && hide()"
+             @focusin="! quiet && $event.target.matches(':focus-visible') && show()"
+             @focusout="$el.contains($event.relatedTarget) || (open = false)"
+             @click.outside="open = false"
+             @keydown.escape="open = false; quiet = true; $refs.like.focus(); quiet = false">
+            <button type="button" x-ref="like"
+                    @click="if (! hover && ! open) { open = true; return } open = false; {{ $mine ? '$wire.removeReaction()' : '$wire.react('.\Illuminate\Support\Js::from($likeSlug).')' }}"
+                    aria-label="{{ $mine ? 'Remover reação ('.$mine['name'].')' : ($types[$likeSlug]['name'] ?? 'Curtir') }}"
+                    aria-pressed="{{ $mine ? 'true' : 'false' }}"
+                    class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-gray-500 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">
+                @if ($mine)
+                    <x-reaction-icon :emoji="$mine['emoji']" class="h-6 w-6" />
+                    <span class="hidden font-sans text-sm font-semibold sm:inline dark:brightness-150"
+                          @if ($mineColor) style="color: {{ $mineColor }}" @endif>{{ $mine['name'] }}</span>
+                @else
+                    <x-heroicon-o-hand-thumb-up class="h-5 w-5" aria-hidden="true" />
+                @endif
             </button>
 
-            <div x-show="open" x-transition @click.outside="open = false" x-cloak
-                 class="absolute left-0 z-20 w-56 overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
-                @foreach ($this->available as $reaction)
-                    <button type="button" wire:click="react('{{ $reaction['slug'] }}')" @click="open = false"
-                            @class([
-                                'flex w-full items-center gap-2 px-3 py-3 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-700 data-loading:opacity-50 data-loading:pointer-events-none',
-                                'text-primary-700 dark:text-primary-300' => $userReaction === $reaction['slug'],
-                                'text-gray-700 dark:text-gray-200' => $userReaction !== $reaction['slug'],
-                            ])>
-                        <span aria-hidden="true">{{ $reaction['emoji'] }}</span>
-                        {{ $reaction['name'] }}
-                    </button>
-                @endforeach
-                @if ($userReaction)
-                    <div class="my-1 border-t border-gray-100 dark:border-gray-700"></div>
-                    <button type="button" wire:click="removeReaction" @click="open = false"
-                            class="flex w-full items-center px-3 py-3 text-left text-sm text-red-600 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-700 data-loading:opacity-50 data-loading:pointer-events-none">
-                        Remover reação
-                    </button>
-                @endif
+            <div x-show="open" x-cloak x-transition.opacity.duration.100ms
+                 role="group" aria-label="Escolher reação"
+                 class="absolute bottom-full left-0 z-30 pb-1.5">
+                <div class="flex items-center gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                    @foreach ($this->available as $reaction)
+                        <button type="button" wire:click="react('{{ $reaction['slug'] }}')" @click="open = false"
+                                title="{{ $reaction['name'] }}" aria-label="{{ $reaction['name'] }}"
+                                aria-pressed="{{ $userReaction === $reaction['slug'] ? 'true' : 'false' }}"
+                                @class([
+                                    'flex rounded-full transition hover:-translate-y-0.5 hover:scale-110 focus-visible:scale-110 data-loading:pointer-events-none data-loading:opacity-50',
+                                    'ring-2 ring-gray-300 ring-offset-1 dark:ring-gray-500 dark:ring-offset-gray-800' => $userReaction === $reaction['slug'],
+                                ])>
+                            <x-reaction-icon :emoji="$reaction['emoji']" class="h-9 w-9 text-2xl" />
+                        </button>
+                    @endforeach
+                </div>
             </div>
         </div>
     @else
-        <a href="{{ $gateUrl }}" rel="nofollow"
-           aria-label="{{ $gateVerb }}"
-           @class([
-               'inline-flex items-center gap-1.5 rounded-md text-sm text-gray-500 transition hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400',
-                'justify-center bg-gray-100 p-3.5 hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-800' => $compact,
-                'min-w-6 justify-center px-1 py-3' => ! $compact,
-           ])>
-            <x-heroicon-o-face-smile class="h-4 w-4" aria-hidden="true" />
+        <a href="{{ $gateUrl }}" rel="nofollow" aria-label="{{ $gateVerb }}"
+           class="inline-flex min-h-11 items-center rounded-full px-2 text-gray-500 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">
+            <x-heroicon-o-hand-thumb-up class="h-5 w-5" aria-hidden="true" />
         </a>
+    @endif
+
+    @if ($showSummary && $sorted !== [])
+        <div x-data="{ expanded: false }" class="min-w-0">
+            <button type="button" @click="expanded = ! expanded"
+                    aria-expanded="false" :aria-expanded="expanded ? 'true' : 'false'"
+                    aria-label="{{ $summaryLabel }}" title="{{ $summaryLabel }}"
+                    class="inline-flex min-h-9 items-center rounded-2xl px-1.5 font-mono text-sm tabular-nums text-gray-600 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                    :class="expanded && 'bg-gray-100 dark:bg-gray-800'">
+                <span x-show="! expanded" class="flex items-center gap-1.5">
+                    <span class="flex -space-x-1.5">
+                        @foreach ($sorted as $slug => $n)
+                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-6 w-6 text-base ring-2 ring-gray-50 dark:ring-gray-950" />
+                        @endforeach
+                    </span>
+                    <span>{{ $total }}</span>
+                </span>
+                <span x-show="expanded" x-cloak class="flex flex-wrap items-center gap-x-1 gap-y-0.5 py-0.5">
+                    @foreach ($sorted as $slug => $n)
+                        <span @class([
+                            'inline-flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1.5',
+                            'bg-white ring-1 ring-gray-300 dark:bg-gray-900 dark:ring-gray-600' => $userReaction === $slug,
+                        ])>
+                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-6 w-6 text-base" />
+                            {{ $n }}
+                        </span>
+                    @endforeach
+                </span>
+            </button>
+        </div>
     @endif
     </div>
 
-    @if ($canReact)
+    @if ($canReport)
         <div class="relative order-last" x-data="{ open: false, reportOpen: false }"
              @keydown.escape="open = false; $refs.more.focus()">
             <button type="button" x-ref="more" @click="open = !open"
                     aria-haspopup="true" :aria-expanded="open ? 'true' : 'false'" aria-label="Mais ações"
-                    @class([
-                        'inline-flex items-center rounded-md text-sm text-gray-500 transition hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400',
-                        'justify-center bg-gray-100 p-3.5 dark:bg-gray-800' => $compact,
-                        'px-1 py-3' => ! $compact,
-                    ])>
+                    class="inline-flex items-center rounded-md px-1 py-3 text-sm text-gray-500 transition hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
                 <x-heroicon-o-ellipsis-horizontal class="h-4 w-4" aria-hidden="true" />
             </button>
 
             <div x-show="open" x-transition @click.outside="open = false; reportOpen = false" x-cloak
-                 class="absolute right-0 z-20 w-64 overflow-hidden rounded-md border border-gray-200 bg-white font-sans shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                 class="absolute {{ $menuSide }} z-20 w-64 overflow-hidden rounded-md border border-gray-200 bg-white font-sans shadow-lg dark:border-gray-700 dark:bg-gray-800">
                 @if ($reported)
                     <span class="flex w-full items-center gap-2 px-3 py-3 text-sm font-medium text-amber-700 dark:text-amber-400">
                         <x-heroicon-s-flag class="h-4 w-4" aria-hidden="true" />
