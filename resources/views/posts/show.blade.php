@@ -42,108 +42,83 @@
                 $showScore = (bool) config('orbita.posts.show_score', true);
             @endphp
 
-            <div class="mt-4 flex items-center gap-3 border-b border-gray-100 pb-4 dark:border-gray-800">
+            <div class="mt-4 flex items-center gap-2 border-b border-gray-100 pb-4 text-sm leading-tight sm:gap-3 dark:border-gray-800">
                 <div class="shrink-0">
                     @if ($post->user)
                         @if ($post->user->isLinkable())
                             <a href="{{ route('users.profile', ['username' => $post->user->username]) }}" wire:navigate tabindex="-1" aria-hidden="true">
-                                <x-avatar :user="$post->user" class="h-[30px] w-[30px] sm:h-[42px] sm:w-[42px]" />
+                                <x-avatar :user="$post->user" class="h-10 w-10 sm:h-[42px] sm:w-[42px]" />
                             </a>
                         @else
-                            <x-avatar :user="$post->user" class="h-[30px] w-[30px] sm:h-[42px] sm:w-[42px]" />
+                            <x-avatar :user="$post->user" class="h-10 w-10 sm:h-[42px] sm:w-[42px]" />
                         @endif
                     @else
-                        <span class="block h-[30px] w-[30px] rounded-full bg-gray-200 sm:h-[42px] sm:w-[42px] dark:bg-gray-800" aria-hidden="true"></span>
+                        <span class="block h-10 w-10 rounded-full bg-gray-200 sm:h-[42px] sm:w-[42px] dark:bg-gray-800" aria-hidden="true"></span>
                     @endif
                 </div>
 
-                <div class="flex min-w-0 flex-col gap-0.5">
-                    <div class="flex flex-wrap items-center gap-x-1.5">
+                @php
+                    $editedLink = fn (string $extra) => $post->edited_at
+                        ? (($canEdit || $canDelete)
+                            ? '<a href="'.e(route('posts.revisions', ['hashid' => $post->hashid])).'" wire:navigate class="text-xs hover:text-primary-600 dark:hover:text-primary-400 '.$extra.'" title="Editado - ver revisões">editado</a>'
+                            : '<span class="text-xs '.$extra.'">editado</span>')
+                        : '';
+                @endphp
+
+                <div class="min-w-0 flex-1">
+                    {{-- Line 1: name, site · right: date (desktop) or "editado" (mobile) --}}
+                    <div class="flex min-h-6 items-center gap-1.5">
                         @if ($post->user?->isLinkable())
                             <a href="{{ route('users.profile', ['username' => $post->user->username]) }}" wire:navigate
-                               class="text-sm font-semibold text-gray-900 hover:text-primary-600 dark:text-gray-100 dark:hover:text-primary-400">{{ $author }}</a>
-                            <span aria-hidden="true" class="font-mono text-sm text-gray-500 dark:text-gray-400">&middot;</span>
-                            <span class="font-mono text-sm text-gray-500 dark:text-gray-400">&#64;{{ $post->user->username }}</span>
+                               class="truncate font-semibold text-gray-900 hover:text-primary-600 dark:text-gray-100 dark:hover:text-primary-400">{{ $author }}</a>
                         @else
-                            <span class="text-sm font-semibold text-gray-900 dark:text-gray-100">{{ $author }}</span>
+                            <span class="truncate font-semibold text-gray-900 dark:text-gray-100">{{ $author }}</span>
                         @endif
+
+                        @if ($post->user?->website)
+                            <a href="{{ $post->user->website }}" target="_blank" rel="nofollow noopener ugc"
+                               title="Site de {{ $author }}" aria-label="Site de {{ $author }}"
+                               class="-m-1 inline-flex shrink-0 items-center justify-center p-1 text-primary-500 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">
+                                <x-heroicon-m-link class="h-[18px] w-[18px]" aria-hidden="true" />
+                            </a>
+                        @endif
+
+                        <span class="ml-auto flex shrink-0 items-center gap-2 pl-2 font-mono text-gray-500 dark:text-gray-400">
+                            {!! $editedLink('sm:hidden') !!}
+                            <x-date-time :value="$publishedAt" class="hidden sm:inline" />
+                        </span>
                     </div>
 
-                    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-sm text-gray-500 dark:text-gray-400">
-                        <x-date-time :value="$publishedAt" />
-
-                        @if ($showScore)
-                        <span aria-hidden="true">&middot;</span>
-                        <span x-data="{ score: {{ $reactionScore }} }"
-                              x-on:reaction-score-updated.window="if ($event.detail.type === 'post' && $event.detail.id === {{ $post->id }}) score = $event.detail.score"
-                              x-text="score > 0 ? '+' + score : score"
-                              :aria-label="`${score} ${Math.abs(score) === 1 ? 'ponto' : 'pontos'}`"
-                              aria-label="{{ $reactionScore }} {{ abs($reactionScore) === 1 ? 'ponto' : 'pontos' }}"
-                              @class([
-                                  'font-semibold tabular-nums',
-                                  'text-positive' => $reactionScore > 0,
-                                  'text-gray-500 dark:text-gray-400' => $reactionScore === 0,
-                                  'text-red-600 dark:text-red-400' => $reactionScore < 0,
-                              ])
-                              :class="{
-                                  'text-positive': score > 0,
-                                  'text-gray-500 dark:text-gray-400': score === 0,
-                                  'text-red-600 dark:text-red-400': score < 0,
-                              }">{{ $reactionScore > 0 ? '+'.$reactionScore : $reactionScore }}</span>
+                    {{-- Line 2: @username · right: score, date (mobile) or "editado" (desktop) --}}
+                    <div class="flex items-center gap-2 font-mono text-gray-500 dark:text-gray-400">
+                        @if ($post->user?->isLinkable())
+                            <span class="truncate">&#64;{{ $post->user->username }}</span>
                         @endif
 
-                        @if ($post->edited_at)
-                            <span aria-hidden="true">&middot;</span>
-                            @if ($canEdit || $canDelete)
-                                <a href="{{ route('posts.revisions', ['hashid' => $post->hashid]) }}" wire:navigate
-                                   class="rounded bg-gray-100 px-1.5 py-0.5 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700"
-                                   title="Editado - ver revisões">editado</a>
-                            @else
-                                <span class="rounded bg-gray-100 px-1.5 py-0.5 dark:bg-gray-800">editado</span>
+                        <span class="ml-auto flex shrink-0 items-center gap-2">
+                            {!! $editedLink('hidden sm:inline') !!}
+
+                            @if ($showScore)
+                                <span x-data="{ score: {{ $reactionScore }} }"
+                                      x-on:reaction-score-updated.window="if ($event.detail.type === 'post' && $event.detail.id === {{ $post->id }}) score = $event.detail.score"
+                                      x-text="score > 0 ? '+' + score : score"
+                                      :aria-label="`${score} ${Math.abs(score) === 1 ? 'ponto' : 'pontos'}`"
+                                      aria-label="{{ $reactionScore }} {{ abs($reactionScore) === 1 ? 'ponto' : 'pontos' }}"
+                                      @class([
+                                          'font-semibold tabular-nums',
+                                          'text-positive' => $reactionScore > 0,
+                                          'text-gray-500 dark:text-gray-400' => $reactionScore === 0,
+                                          'text-red-600 dark:text-red-400' => $reactionScore < 0,
+                                      ])
+                                      :class="{
+                                          'text-positive': score > 0,
+                                          'text-gray-500 dark:text-gray-400': score === 0,
+                                          'text-red-600 dark:text-red-400': score < 0,
+                                      }">{{ $reactionScore > 0 ? '+'.$reactionScore : $reactionScore }}</span>
                             @endif
-                        @endif
 
-                        @if ($canEdit || $canDelete || $canAdmin)
-                            <div class="relative -my-2" x-data="{ menu: false }" @keydown.escape="menu = false; $refs.trigger.focus()">
-                                <button type="button" x-ref="trigger" @click="menu = !menu"
-                                        aria-label="Mais ações" aria-haspopup="true" :aria-expanded="menu ? 'true' : 'false'"
-                                        class="inline-flex items-center justify-center rounded-md p-3.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100">
-                                    <x-heroicon-o-ellipsis-horizontal class="h-4 w-4" aria-hidden="true" />
-                                </button>
-
-                                <div x-show="menu" x-transition @click.outside="menu = false" x-cloak
-                                     class="absolute left-0 z-20 mt-1 w-40 overflow-hidden rounded-md border border-gray-200 bg-white font-sans shadow-lg dark:border-gray-700 dark:bg-gray-800">
-                                    @if ($canEdit)
-                                        <a href="{{ route('posts.edit', ['hashid' => $post->hashid]) }}" wire:navigate
-                                            class="flex items-center gap-2 px-3 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
-                                            <x-heroicon-o-pencil-square class="h-4 w-4" aria-hidden="true" />
-                                            Editar
-                                        </a>
-                                    @endif
-                                    @if ($canAdmin)
-                                        <a href="{{ \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $post]) }}"
-                                            class="flex items-center gap-2 px-3 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
-                                            <x-heroicon-o-wrench-screwdriver class="h-4 w-4" aria-hidden="true" />
-                                            Editar no admin
-                                        </a>
-                                    @endif
-                                    @if ($canDelete)
-                                        <form method="POST" action="{{ route('posts.destroy', ['hashid' => $post->hashid]) }}"
-                                              x-data x-on:submit.prevent="
-                                                  if (confirm('Deletar este post?')) { $el.submit() }
-                                              ">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit"
-                                                    class="flex w-full items-center gap-2 px-3 py-3 text-left text-sm text-red-600 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-700">
-                                                <x-heroicon-o-trash class="h-4 w-4" aria-hidden="true" />
-                                                Deletar
-                                            </button>
-                                        </form>
-                                    @endif
-                                </div>
-                            </div>
-                        @endif
+                            <x-date-time :value="$publishedAt" short class="sm:hidden" />
+                        </span>
                     </div>
                 </div>
             </div>
@@ -211,6 +186,48 @@
 
                 <x-share-button :url="route('posts.show', ['hashid' => $post->hashid, 'slug' => $post->slug])"
                                 :title="$post->title" :compact="false" />
+
+                @if ($canEdit || $canDelete || $canAdmin)
+                    <div class="relative order-last" x-data="{ menu: false }" @keydown.escape="menu = false; $refs.trigger.focus()">
+                        <button type="button" x-ref="trigger" @click="menu = !menu"
+                                aria-label="Opções do post" aria-haspopup="true" :aria-expanded="menu ? 'true' : 'false'"
+                                class="inline-flex items-center justify-center rounded-md px-1 py-3 text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+                            <x-heroicon-o-ellipsis-horizontal class="h-4 w-4" aria-hidden="true" />
+                        </button>
+
+                        <div x-show="menu" x-transition @click.outside="menu = false" x-cloak
+                             class="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-md border border-gray-200 bg-white font-sans shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                            @if ($canEdit)
+                                <a href="{{ route('posts.edit', ['hashid' => $post->hashid]) }}" wire:navigate
+                                    class="flex items-center gap-2 px-3 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+                                    <x-heroicon-o-pencil-square class="h-4 w-4" aria-hidden="true" />
+                                    Editar
+                                </a>
+                            @endif
+                            @if ($canAdmin)
+                                <a href="{{ \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $post]) }}"
+                                    class="flex items-center gap-2 px-3 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+                                    <x-heroicon-o-wrench-screwdriver class="h-4 w-4" aria-hidden="true" />
+                                    Editar no admin
+                                </a>
+                            @endif
+                            @if ($canDelete)
+                                <form method="POST" action="{{ route('posts.destroy', ['hashid' => $post->hashid]) }}"
+                                      x-data x-on:submit.prevent="
+                                          if (confirm('Deletar este post?')) { $el.submit() }
+                                      ">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                            class="flex w-full items-center gap-2 px-3 py-3 text-left text-sm text-red-600 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-700">
+                                        <x-heroicon-o-trash class="h-4 w-4" aria-hidden="true" />
+                                        Deletar
+                                    </button>
+                                </form>
+                            @endif
+                        </div>
+                    </div>
+                @endif
             </div>
         </article>
 

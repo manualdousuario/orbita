@@ -37,73 +37,89 @@
             </div>
 
             <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-sm text-gray-500 dark:text-gray-400">
-                    @if ($node['user'])
-                        @if ($node['username'])
-                            <a href="{{ route('users.profile', ['username' => $node['username']]) }}" wire:navigate tabindex="-1" aria-hidden="true" class="sm:hidden">
-                                <x-avatar :user="$node['user']" class="h-[30px] w-[30px]" />
-                            </a>
+                <div class="flex items-center gap-2 text-sm leading-tight">
+                    <div class="shrink-0 sm:hidden">
+                        @if ($node['user'])
+                            @if ($node['username'])
+                                <a href="{{ route('users.profile', ['username' => $node['username']]) }}" wire:navigate tabindex="-1" aria-hidden="true">
+                                    <x-avatar :user="$node['user']" class="h-10 w-10" />
+                                </a>
+                            @else
+                                <x-avatar :user="$node['user']" class="h-10 w-10" />
+                            @endif
                         @else
-                            <x-avatar :user="$node['user']" class="h-[30px] w-[30px] sm:hidden" />
+                            <span class="block h-10 w-10 rounded-full bg-gray-200 dark:bg-gray-800" aria-hidden="true"></span>
                         @endif
-                    @else
-                        <span class="block h-[30px] w-[30px] rounded-full bg-gray-200 sm:hidden dark:bg-gray-800" aria-hidden="true"></span>
-                    @endif
+                    </div>
 
-                    @if ($node['username'])
-                        <a href="{{ route('users.profile', ['username' => $node['username']]) }}" wire:navigate
-                           class="font-sans text-sm font-semibold text-gray-900 hover:text-primary-600 dark:text-gray-100 dark:hover:text-primary-400">
-                            {{ $node['author'] }}
-                        </a>
-                    @else
-                        <span class="font-sans text-sm font-semibold text-gray-900 dark:text-gray-100">{{ $node['author'] }}</span>
-                    @endif
+                    <div class="min-w-0 flex-1">
+                        {{-- Line 1: name, site, OP · right: date (desktop) or "editado" (mobile) --}}
+                        <div class="flex min-h-6 items-center gap-1.5">
+                            @if ($node['username'])
+                                <a href="{{ route('users.profile', ['username' => $node['username']]) }}" wire:navigate
+                                   class="truncate font-semibold text-gray-900 hover:text-primary-600 dark:text-gray-100 dark:hover:text-primary-400">
+                                    {{ $node['author'] }}
+                                </a>
+                            @else
+                                <span class="truncate font-semibold text-gray-900 dark:text-gray-100">{{ $node['author'] }}</span>
+                            @endif
 
-                    @if ($node['user']?->website)
-                        <span aria-hidden="true">&middot;</span>
-                        <a href="{{ $node['user']->website }}" target="_blank" rel="nofollow noopener ugc"
-                           title="Site de {{ $node['author'] }}" aria-label="Site de {{ $node['author'] }}"
-                           class="-m-1 inline-flex min-h-6 min-w-6 items-center justify-center p-1 hover:text-primary-600 dark:hover:text-primary-400">
-                            <x-heroicon-o-link class="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                    @endif
+                            @if ($node['user']?->website)
+                                <a href="{{ $node['user']->website }}" target="_blank" rel="nofollow noopener ugc"
+                                   title="Site de {{ $node['author'] }}" aria-label="Site de {{ $node['author'] }}"
+                                   class="-m-1 inline-flex shrink-0 items-center justify-center p-1 text-primary-500 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">
+                                    <x-heroicon-m-link class="h-[18px] w-[18px]" aria-hidden="true" />
+                                </a>
+                            @endif
 
-                    @if ($node['username'])
-                        <span aria-hidden="true">&middot;</span>
-                        <span>&#64;{{ $node['username'] }}</span>
-                    @endif
+                            @if ($node['is_op'])
+                                <span class="shrink-0 rounded bg-primary-50 px-1.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wide text-primary-700 dark:bg-primary-950 dark:text-primary-300"
+                                      title="OP do post">OP</span>
+                            @endif
 
-                    @if ($node['is_op'])
-                        <span class="rounded bg-primary-50 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-primary-700 dark:bg-primary-950 dark:text-primary-300"
-                              title="OP do post">OP</span>
-                    @endif
+                            <span class="ml-auto flex shrink-0 items-center gap-2 pl-2 font-mono text-gray-500 dark:text-gray-400">
+                                @if ($node['edited_at'])
+                                    <a href="{{ route('comments.revisions', ['hashid' => $node['hashid']]) }}" wire:navigate
+                                       class="text-xs hover:text-primary-600 sm:hidden dark:hover:text-primary-400" title="Editado - ver revisões">editado</a>
+                                @endif
 
-                    <span aria-hidden="true">&middot;</span>
-                    <a href="#comment-{{ $node['hashid'] }}"
-                       class="hover:text-primary-600 dark:hover:text-primary-400">
-                        <x-date-time :value="$node['created_at']" />
-                    </a>
+                                <a href="#comment-{{ $node['hashid'] }}" class="hidden hover:text-primary-600 sm:inline dark:hover:text-primary-400">
+                                    <x-date-time :value="$node['created_at']" />
+                                </a>
+                            </span>
+                        </div>
 
-                    @if ($node['edited_at'])
-                        <a href="{{ route('comments.revisions', ['hashid' => $node['hashid']]) }}" wire:navigate
-                           class="hover:text-primary-600 dark:hover:text-primary-400" title="Editado - ver revisões">
-                            (editado)
-                        </a>
-                    @endif
+                        {{-- Line 2: @username · right: date (mobile) or "editado" (desktop) --}}
+                        <div class="flex items-center gap-2 font-mono text-gray-500 dark:text-gray-400">
+                            @if ($node['username'])
+                                <span class="truncate">&#64;{{ $node['username'] }}</span>
+                            @endif
+
+                            <span class="ml-auto flex shrink-0 items-center">
+                                <a href="#comment-{{ $node['hashid'] }}" class="hover:text-primary-600 sm:hidden dark:hover:text-primary-400">
+                                    <x-date-time :value="$node['created_at']" short />
+                                </a>
+                                @if ($node['edited_at'])
+                                    <a href="{{ route('comments.revisions', ['hashid' => $node['hashid']]) }}" wire:navigate
+                                       class="hidden text-xs hover:text-primary-600 sm:inline dark:hover:text-primary-400" title="Editado - ver revisões">editado</a>
+                                @endif
+                            </span>
+                        </div>
+                    </div>
 
                     @if ($hasReplies)
+                        <span x-show="collapsed" x-cloak class="shrink-0 font-mono text-xs text-gray-500 dark:text-gray-400">
+                            {{ $replyCount }} {{ $replyCount === 1 ? 'resposta' : 'respostas' }}
+                        </span>
                         <button type="button" x-on:click="collapsed = !collapsed"
                                 :aria-expanded="collapsed ? 'false' : 'true'"
                                 aria-controls="{{ $repliesId }}"
                                 :aria-label="collapsed ? 'Expandir esta conversa' : 'Recolher esta conversa'"
                                 aria-label="Recolher esta conversa"
-                                class="-my-1.5 inline-flex h-8 min-w-8 items-center justify-center rounded text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200">
-                            <x-heroicon-m-minus-circle x-bind:class="{ 'hidden': collapsed }" class="h-4 w-4" aria-hidden="true" />
-                            <x-heroicon-m-plus-circle x-bind:class="{ 'hidden': ! collapsed }" class="hidden h-4 w-4" aria-hidden="true" />
+                                class="inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded text-gray-500 transition hover:bg-gray-100 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-200">
+                            <x-heroicon-m-chevron-up x-bind:class="{ 'hidden': collapsed }" class="h-4 w-4" aria-hidden="true" />
+                            <x-heroicon-m-chevron-down x-bind:class="{ 'hidden': ! collapsed }" class="hidden h-4 w-4" aria-hidden="true" />
                         </button>
-                        <span x-show="collapsed" x-cloak class="text-gray-500 dark:text-gray-400">
-                            {{ $replyCount }} {{ $replyCount === 1 ? 'resposta' : 'respostas' }}
-                        </span>
                     @endif
                 </div>
 
@@ -125,15 +141,15 @@
                         @endif
 
                         @if ($canModerate)
-                            <div class="relative" x-data="{ menu: false }" @keydown.escape="menu = false; $refs.trigger.focus()">
+                            <div class="relative order-last" x-data="{ menu: false }" @keydown.escape="menu = false; $refs.trigger.focus()">
                                 <button type="button" x-ref="trigger" @click="menu = !menu"
-                                        aria-label="Mais ações" aria-haspopup="true" :aria-expanded="menu ? 'true' : 'false'"
-                                        class="inline-flex items-center justify-center rounded-md p-3.5 text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+                                        aria-label="Opções do comentário" aria-haspopup="true" :aria-expanded="menu ? 'true' : 'false'"
+                                        class="inline-flex items-center justify-center rounded-md px-1 py-3 text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
                                     <x-heroicon-o-ellipsis-horizontal class="h-4 w-4" aria-hidden="true" />
                                 </button>
 
                                 <div x-show="menu" x-transition @click.outside="menu = false" x-cloak
-                                     class="absolute left-0 z-20 mt-1 w-40 overflow-hidden rounded-md border border-gray-200 bg-white shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                                     class="absolute left-0 z-20 mt-1 w-44 overflow-hidden rounded-md border border-gray-200 bg-white font-sans shadow-lg sm:left-auto sm:right-0 dark:border-gray-700 dark:bg-gray-800">
                                     @if ($node['can_edit'])
                                         <a href="{{ route('comments.edit', ['hashid' => $node['hashid']]) }}" wire:navigate
                                             class="flex items-center gap-2 px-3 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">

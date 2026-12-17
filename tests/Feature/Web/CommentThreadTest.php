@@ -176,8 +176,8 @@ it('populares ranks by reaction score not by reaction count', function () {
         ->and($tree[1]['id'])->toBe((int) $disliked->id);
 });
 
-/** The reaction chip is the control and no second score is printed beside it. */
-it('the reaction chip is the control and no second score is printed', function () {
+/** The like button reacts, the summary names each count, and no signed score is printed beside it. */
+it('the reaction summary names its counts and no second score is printed', function () {
     seed(ReactionTypeSeeder::class);
     $post = threadPost();
     $comment = threadComment($post, 'comentario com reacoes');
@@ -189,11 +189,45 @@ it('the reaction chip is the control and no second score is printed', function (
         ->get(route('posts.show', ['hashid' => $post->hashid, 'slug' => $post->slug]))
         ->assertOk()->getContent();
 
-    expect($html)->toContain('wire:click="react(\'like\')"')  // clicking the 👍3 chip must react
-        ->toContain('aria-label="Curtir (3)"');               // the chip names itself and its count
-    // The signed score must not be printed beside the chip.
+    expect($html)->toContain('wire:click="react(\'like\')"')        // the picker offers 👍
+        ->toContain('aria-label="3 reações: Curtir 3"');               // the summary names itself and its count
+    // The signed score must not be printed beside the summary.
     expect($html)->not->toContain('+3');
 });
+
+/** The summary lists reactions from the most to the least given. */
+it('the reaction summary is ordered by popularity', function () {
+    seed(ReactionTypeSeeder::class);
+    $post = threadPost();
+    $comment = threadComment($post, 'comentario popular');
+    reactToComment($comment, 'like', 1);
+    reactToComment($comment, 'insightful', 3);
+    reactToComment($comment, 'love', 2);
+
+    $html = (string) get(route('posts.show', ['hashid' => $post->hashid, 'slug' => $post->slug]))
+        ->assertOk()->getContent();
+
+    expect($html)->toContain('aria-label="6 reações: Esclarecedor 3, Amei 2, Curtir 1"');
+});
+
+/** Staff moderate through their own menu, so the "report" menu is not offered to them. */
+it('staff do not get the report menu, members do', function (string $role, bool $sees) {
+    seed(ReactionTypeSeeder::class);
+    $post = threadPost();
+    threadComment($post, 'comentario qualquer');
+
+    $viewer = User::factory()->createOne(['username' => 'v_'.$role, 'role' => $role, 'email_verified_at' => now()]);
+
+    $html = (string) actingAs($viewer)
+        ->get(route('posts.show', ['hashid' => $post->hashid, 'slug' => $post->slug]))
+        ->assertOk()->getContent();
+
+    expect(str_contains($html, 'Reportar à moderação'))->toBe($sees);
+})->with([
+    'member' => ['user', true],
+    'moderator' => ['moderator', false],
+    'admin' => ['admin', false],
+]);
 
 /** The comment body must not depend on Alpine: x-cloak on it would hide it without JS. */
 it('the comment body is visible without javascript', function () {
