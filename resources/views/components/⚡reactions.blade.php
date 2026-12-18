@@ -256,33 +256,38 @@ new class extends Component
     @endif
 
     @if ($showSummary && $sorted !== [])
-        <div x-data="{ expanded: false }" class="min-w-0">
-            <button type="button" @click="expanded = ! expanded"
-                    aria-expanded="false" :aria-expanded="expanded ? 'true' : 'false'"
-                    aria-label="{{ $summaryLabel }}" title="{{ $summaryLabel }}"
-                    class="inline-flex min-h-9 items-center rounded-2xl px-1.5 font-mono text-sm tabular-nums text-gray-600 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                    :class="expanded && 'bg-gray-100 dark:bg-gray-800'">
-                <span x-show="! expanded" class="flex items-center gap-1.5">
-                    <span class="flex -space-x-1">
-                        @foreach ($sorted as $slug => $n)
-                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-5 w-5 text-base ring-2 ring-gray-50 dark:ring-gray-950" />
-                        @endforeach
-                    </span>
-                    <span>{{ $total }}</span>
-                </span>
-                <span x-show="expanded" x-cloak class="flex flex-wrap items-center gap-x-1 gap-y-0.5 py-0.5">
+        @if (count($sorted) === 1)
+            {{-- Um só tipo: abrir não mostraria nada novo, então o resumo não é clicável. --}}
+            @php $only = array_key_first($sorted); @endphp
+            <span role="img" aria-label="{{ $summaryLabel }}" title="{{ $summaryLabel }}"
+                  class="inline-flex min-h-9 items-center gap-1.5 px-1.5 font-mono text-sm tabular-nums text-gray-600 dark:text-gray-300">
+                <x-reaction-icon :emoji="$types[$only]['emoji'] ?? ''" class="h-5 w-5 text-base" />
+                <span aria-hidden="true">{{ $total }}</span>
+            </span>
+        @else
+            {{-- Recolhido: ícones sobrepostos e o total. Aberto: cada ícone com sua contagem.
+                 É o mesmo conjunto de elementos nos dois estados; só margens, larguras e opacidades
+                 mudam, e com transição, para o bloco se abrir e fechar sem salto. --}}
+            <div x-data="{ expanded: false }" class="min-w-0">
+                <button type="button" @click="expanded = ! expanded"
+                        aria-expanded="false" :aria-expanded="expanded ? 'true' : 'false'"
+                        aria-label="{{ $summaryLabel }}" title="{{ $summaryLabel }}"
+                        class="group inline-flex min-h-9 flex-wrap items-center gap-y-0.5 rounded-2xl px-1.5 font-mono text-sm tabular-nums text-gray-600 transition-colors duration-300 hover:bg-gray-100 aria-expanded:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800 dark:aria-expanded:bg-gray-800">
                     @foreach ($sorted as $slug => $n)
-                        <span @class([
-                            'inline-flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1.5',
-                            'bg-white ring-1 ring-gray-300 dark:bg-gray-900 dark:ring-gray-600' => $userReaction === $slug,
+                        <span aria-hidden="true" @class([
+                            'inline-flex items-center rounded-full transition-all duration-300 ease-out motion-reduce:transition-none',
+                            '-ml-1 group-aria-expanded:ml-1' => ! $loop->first,
+                            'group-aria-expanded:py-0.5 group-aria-expanded:pl-0.5 group-aria-expanded:pr-1.5',
+                            'group-aria-expanded:bg-white group-aria-expanded:ring-1 group-aria-expanded:ring-gray-300 dark:group-aria-expanded:bg-gray-900 dark:group-aria-expanded:ring-gray-600' => $userReaction === $slug,
                         ])>
-                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-5 w-5 text-base" />
-                            {{ $n }}
+                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-5 w-5 text-base ring-2 ring-gray-50 transition-shadow duration-300 group-aria-expanded:ring-0 dark:ring-gray-950" />
+                            <span class="max-w-0 overflow-hidden opacity-0 transition-all duration-300 ease-out group-aria-expanded:ml-1 group-aria-expanded:max-w-[6ch] group-aria-expanded:opacity-100 motion-reduce:transition-none">{{ $n }}</span>
                         </span>
                     @endforeach
-                </span>
-            </button>
-        </div>
+                    <span aria-hidden="true" class="ml-1.5 max-w-[6ch] overflow-hidden transition-all duration-300 ease-out group-aria-expanded:ml-0 group-aria-expanded:max-w-0 group-aria-expanded:opacity-0 motion-reduce:transition-none">{{ $total }}</span>
+                </button>
+            </div>
+        @endif
     @endif
     </div>
 
