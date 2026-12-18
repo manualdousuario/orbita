@@ -19,7 +19,7 @@ final class ReactionIcon
         '❤' => ['color' => '#c42e4c', 'glyph' => 'heart'],
         '😂' => ['color' => '#2a8e4e', 'glyph' => 'mood-happy'],
         '💡' => ['color' => '#d29c20', 'glyph' => 'bulb'],
-        '🤔' => ['color' => '#6f45be', 'glyph' => 'mood-confused'],
+        '🤔' => ['color' => '#6f45be', 'glyph' => 'mood-empty'],
     ];
 
     /** @return array{color: string, glyph: string}|null */
