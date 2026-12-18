@@ -13,16 +13,16 @@ namespace App\Support;
  */
 final class ReactionIcon
 {
-    /** @var array<string, array{color: string, glyph?: string, face?: string}> */
+    /** @var array<string, array{color: string, glyph: string}> */
     private const MAP = [
-        '👍' => ['color' => '#2d5ebd', 'glyph' => 'heroicon-s-hand-thumb-up'],
-        '❤' => ['color' => '#c42e4c', 'glyph' => 'heroicon-s-heart'],
-        '😂' => ['color' => '#2a8e4e', 'face' => 'grin'],
-        '💡' => ['color' => '#d29c20', 'glyph' => 'heroicon-s-light-bulb'],
-        '🤔' => ['color' => '#6f45be', 'face' => 'neutral'],
+        '👍' => ['color' => '#2d5ebd', 'glyph' => 'thumb-up'],
+        '❤' => ['color' => '#c42e4c', 'glyph' => 'heart'],
+        '😂' => ['color' => '#2a8e4e', 'glyph' => 'mood-happy'],
+        '💡' => ['color' => '#d29c20', 'glyph' => 'bulb'],
+        '🤔' => ['color' => '#6f45be', 'glyph' => 'mood-empty'],
     ];
 
-    /** @return array{color: string, glyph?: string, face?: string}|null */
+    /** @return array{color: string, glyph: string}|null */
     public static function for(?string $emoji): ?array
     {
         return self::MAP[self::normalize($emoji)] ?? null;
