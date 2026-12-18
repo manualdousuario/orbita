@@ -205,7 +205,7 @@ new class extends Component
 }; ?>
 
 <form wire:submit="save" data-composer onsubmit="this.querySelector('textarea')?.blur()"
-      @class(['mt-3' => $isReply, 'border-b border-gray-200 pb-8 dark:border-gray-800' => ! $isReply && ! $isEdit])>
+      @class(['mt-3' => $isReply, 'mb-8 border-b border-gray-200 pb-8 dark:border-gray-800' => ! $isReply && ! $isEdit])>
     @auth
         @if (auth()->user()->isPendingActivation())
             <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">

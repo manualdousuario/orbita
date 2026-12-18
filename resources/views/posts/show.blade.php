@@ -166,7 +166,7 @@
                 </div>
             @endif
 
-            <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-gray-100 pt-4 font-mono dark:border-gray-800">
+            <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-gray-100 py-3 font-mono dark:border-gray-800">
                 <livewire:reactions type="post" :id="$post->id" :compact="false"
                                     :summary="$reactionSummary" :key="'react-post-'.$post->id" />
 
