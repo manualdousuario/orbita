@@ -85,9 +85,10 @@ it('the bookmark button stays visible and labelled without alpine', function () 
 
     $button = $m[0];
 
-    expect($button)->toContain('<span>Acompanhar</span>')
+    // Icon only: the name lives in aria-label, the state in aria-pressed.
+    expect($button)->toContain('aria-label="Acompanhar post"')
         ->toContain('aria-pressed="false"');
-    expect($button)->not->toContain('aria-label=');
+    expect($button)->not->toContain('<span>Acompanhar</span>');
 
     expect($button)->not->toContain('x-cloak');
     expect($button)->not->toContain('x-show');

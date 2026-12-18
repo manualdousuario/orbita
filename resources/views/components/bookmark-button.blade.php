@@ -21,30 +21,29 @@
     $label = $bookmarked ? 'Deixar de acompanhar' : 'Acompanhar post';
     $hint = 'Receba uma notificação quando alguém comentar neste post';
 
-    $solidClass = 'h-4 w-4'.($bookmarked ? '' : ' hidden');
-    $outlineClass = 'h-4 w-4'.($bookmarked ? ' hidden' : '');
+    $size = $compact ? 'h-4 w-4' : 'h-6 w-6';
+    $solidClass = $size.($bookmarked ? '' : ' hidden');
+    $outlineClass = $size.($bookmarked ? ' hidden' : '');
 @endphp
 
 @if (! $user)
     <a href="{{ route('login', ['redirect_to' => url()->current()]) }}" rel="nofollow"
        aria-label="Entrar para acompanhar posts" title="{{ $hint }}"
        class="{{ $base }} {{ $shape }} text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-        <x-heroicon-o-bookmark class="h-4 w-4" aria-hidden="true" />
-        @unless ($compact)<span aria-hidden="true">Acompanhar</span>@endunless
+        <x-heroicon-o-bookmark class="{{ $size }}" aria-hidden="true" />
     </a>
 @elseif ($mustActivate)
     <a href="{{ route('verification.notice') }}"
        aria-label="Ative sua conta para acompanhar posts" title="{{ $hint }}"
        class="{{ $base }} {{ $shape }} text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-        <x-heroicon-o-bookmark class="h-4 w-4" aria-hidden="true" />
-        @unless ($compact)<span aria-hidden="true">Acompanhar</span>@endunless
+        <x-heroicon-o-bookmark class="{{ $size }}" aria-hidden="true" />
     </a>
 @else
     <button type="button"
             x-data="bookmarkButton({ url: '{{ route('bookmarks.toggle', ['hashid' => $hashid]) }}', bookmarked: {{ $bookmarked ? 'true' : 'false' }} })"
             @click="toggle()"
             aria-pressed="{{ $bookmarked ? 'true' : 'false' }}"
-            @if ($compact) aria-label="{{ $label }}" @endif
+            aria-label="{{ $label }}"
             title="{{ $hint }}"
             x-bind:class="{ '{{ $onColors }}': bookmarked, '{{ $offColors }}': ! bookmarked }"
             class="{{ $base }} {{ $shape }} min-w-4 {{ $bookmarked ? $onColors : $offColors }}">
@@ -52,6 +51,5 @@
                                class="{{ $solidClass }}" aria-hidden="true" />
         <x-heroicon-o-bookmark x-bind:class="{ 'hidden': bookmarked }"
                                class="{{ $outlineClass }}" aria-hidden="true" />
-        @unless ($compact)<span>Acompanhar</span>@endunless
     </button>
 @endif

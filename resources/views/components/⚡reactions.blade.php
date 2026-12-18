@@ -226,13 +226,13 @@ new class extends Component
                     <span class="hidden font-sans text-sm font-semibold sm:inline dark:brightness-150"
                           @if ($mineColor) style="color: {{ $mineColor }}" @endif>{{ $mine['name'] }}</span>
                 @else
-                    <x-heroicon-o-hand-thumb-up class="h-5 w-5" aria-hidden="true" />
+                    <x-heroicon-o-hand-thumb-up class="h-6 w-6" aria-hidden="true" />
                 @endif
             </button>
 
             <div x-show="open" x-cloak x-transition.opacity.duration.100ms
                  role="group" aria-label="Escolher reação"
-                 class="absolute bottom-full left-0 z-30 pb-1.5">
+                 class="absolute bottom-full left-1.5 z-30 pb-1.5">
                 <div class="flex items-center gap-1 rounded-full border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-700 dark:bg-gray-800">
                     @foreach ($this->available as $reaction)
                         <button type="button" wire:click="react('{{ $reaction['slug'] }}')" @click="open = false"
@@ -251,7 +251,7 @@ new class extends Component
     @else
         <a href="{{ $gateUrl }}" rel="nofollow" aria-label="{{ $gateVerb }}"
            class="inline-flex min-h-11 items-center rounded-full px-2 text-gray-500 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">
-            <x-heroicon-o-hand-thumb-up class="h-5 w-5" aria-hidden="true" />
+            <x-heroicon-o-hand-thumb-up class="h-6 w-6" aria-hidden="true" />
         </a>
     @endif
 
@@ -292,7 +292,7 @@ new class extends Component
             <button type="button" x-ref="more" @click="open = !open"
                     aria-haspopup="true" :aria-expanded="open ? 'true' : 'false'" aria-label="Mais ações"
                     class="inline-flex items-center rounded-md px-1 py-3 text-sm text-gray-500 transition hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                <x-heroicon-o-ellipsis-horizontal class="h-4 w-4" aria-hidden="true" />
+                <x-heroicon-o-ellipsis-horizontal class="h-6 w-6" aria-hidden="true" />
             </button>
 
             <div x-show="open" x-transition @click.outside="open = false; reportOpen = false" x-cloak

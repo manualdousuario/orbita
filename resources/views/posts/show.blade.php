@@ -171,15 +171,10 @@
                                     :summary="$reactionSummary" :key="'react-post-'.$post->id" />
 
                 <a href="#comentarios"
-                   aria-label="{{ $commentCount === 0 && $post->allow_comments ? 'Comentar' : $commentCount.' '.($commentCount === 1 ? 'comentário' : 'comentários') }}"
+                   aria-label="{{ $commentCount === 0 && $post->allow_comments ? 'Comentar (nenhum comentário ainda)' : $commentCount.' '.($commentCount === 1 ? 'comentário' : 'comentários') }}"
                    class="inline-flex items-center gap-1.5 py-3 text-sm text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                    <x-heroicon-o-chat-bubble-left class="h-4 w-4" aria-hidden="true" />
-                    @if ($commentCount === 0 && $post->allow_comments)
-                        <span aria-hidden="true">Comentar</span>
-                    @else
-                        <span class="font-mono tabular-nums" aria-hidden="true">{{ $commentCount }}</span>
-                        <span aria-hidden="true">{{ $commentCount === 1 ? 'comentário' : 'comentários' }}</span>
-                    @endif
+                    <x-heroicon-o-chat-bubble-left class="h-6 w-6" aria-hidden="true" />
+                <span class="font-mono tabular-nums" aria-hidden="true">{{ $commentCount }}</span>
                 </a>
 
                 <x-bookmark-button :hashid="$post->hashid" :bookmarked="$isBookmarked" :compact="false" />
@@ -192,7 +187,7 @@
                         <button type="button" x-ref="trigger" @click="menu = !menu"
                                 aria-label="Opções do post" aria-haspopup="true" :aria-expanded="menu ? 'true' : 'false'"
                                 class="inline-flex items-center justify-center rounded-md px-1 py-3 text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                            <x-heroicon-o-ellipsis-horizontal class="h-4 w-4" aria-hidden="true" />
+                            <x-heroicon-o-ellipsis-horizontal class="h-6 w-6" aria-hidden="true" />
                         </button>
 
                         <div x-show="menu" x-transition @click.outside="menu = false" x-cloak

@@ -204,18 +204,19 @@ new class extends Component
     }
 }; ?>
 
-<form wire:submit="save" data-composer onsubmit="this.querySelector('textarea')?.blur()" class="{{ $isReply ? 'mt-3' : '' }}">
+<form wire:submit="save" data-composer onsubmit="this.querySelector('textarea')?.blur()"
+      @class(['mt-3' => $isReply, 'border-b border-gray-200 pb-8 dark:border-gray-800' => ! $isReply && ! $isEdit])>
     @auth
         @if (auth()->user()->isPendingActivation())
             <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
                 <a href="{{ route('verification.notice') }}" class="font-medium text-primary-600 hover:underline dark:text-primary-400">Ative sua conta</a> para comentar.
             </div>
         @else
-        <div class="max-w-[640px] rounded-lg border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900">
+        <div class="max-w-[640px]">
             @unless ($isReply || $isEdit)
-                <label for="comment-{{ $this->getId() }}" class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">
-                    Deixe um comentário
-                </label>
+                <h2 class="mb-4 text-lg font-semibold text-gray-900 dark:text-gray-100">
+                    <label for="comment-{{ $this->getId() }}">Deixe um comentário</label>
+                </h2>
             @endunless
             <x-markdown-editor
                 id="comment-{{ $this->getId() }}"
@@ -223,17 +224,11 @@ new class extends Component
                 rows="{{ $isReply ? 3 : 4 }}"
                 placeholder="{{ $isReply ? 'Escreva uma resposta...' : 'Escreva um comentário...' }}"
                 :allow-image="$allowImages && ! $isEdit"
-                preview-class="min-h-[260px] max-w-none md-content--comment" />
-
-            @error('content')
-                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
-            @enderror
-
-            <div class="mt-2 flex items-center justify-end gap-2">
-                <div class="flex items-center gap-2">
+                preview-class="min-h-[260px] max-w-none md-content--comment">
+                <x-slot:actions>
                     @if ($isReply)
                         <button type="button" x-on:click="$dispatch('cancel-reply')"
-                                class="rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">
+                                class="rounded-md bg-white/80 px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:bg-gray-800/80 dark:text-gray-300 dark:hover:bg-gray-700">
                             Cancelar
                         </button>
                     @endif
@@ -242,8 +237,12 @@ new class extends Component
                         <span wire:loading.remove wire:target="save">{{ $isEdit ? 'Salvar' : ($isReply ? 'Responder' : 'Publicar') }}</span>
                         <span wire:loading wire:target="save">Enviando…</span>
                     </button>
-                </div>
-            </div>
+                </x-slot:actions>
+            </x-markdown-editor>
+
+            @error('content')
+                <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+            @enderror
         </div>
         @endif
     @endauth

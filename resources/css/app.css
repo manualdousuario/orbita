@@ -70,7 +70,6 @@
     .md-content blockquote {
         border-left: 3px solid var(--color-primary-300);
         padding-left: 0.75rem;
-        font-style: italic;
     }
     .md-content blockquote > * + * {
         margin-top: 0.75em;

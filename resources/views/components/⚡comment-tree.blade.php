@@ -383,7 +383,7 @@ new class extends Component
         </p>
     @endif
 
-    <ul class="divide-y divide-gray-200 dark:divide-gray-800">
+    <ul>
         @island('comment-roots')
             @php $markers = $this->pageMarkers; @endphp
 

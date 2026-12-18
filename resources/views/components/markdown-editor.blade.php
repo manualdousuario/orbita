@@ -4,7 +4,13 @@
     'allowImage' => false,
     'textareaClass' => 'min-h-[260px] max-w-[640px]',
     'previewClass' => 'min-h-[260px] max-w-none',
+    'actions' => null,
 ])
+
+@php
+    // Buttons (e.g. Publicar) can sit inside the field, bottom right; leave room for them.
+    $hasActions = $actions !== null && trim((string) $actions) !== '';
+@endphp
 
 <div x-data="markdownEditor(@js(['allowImage' => $allowImage]))"
      x-on:editor-reset="resetEditor()"
@@ -83,7 +89,7 @@
             {{ $attributes->merge([
                 'rows' => $rows,
                 'placeholder' => $placeholder,
-                'class' => 'w-full ' . $textareaClass . ' rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100',
+                'class' => 'w-full ' . $textareaClass . ($hasActions ? ' pb-16' : '') . ' rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100',
             ]) }}></textarea>
 
         <ul x-show="mentionOpen" x-cloak
@@ -111,16 +117,20 @@
                 </li>
             </template>
         </ul>
-    </div>
 
-    <div x-show="mode === 'preview' && preview" x-cloak x-html="preview"
-         class="md-content {{ $previewClass }} text-gray-800 dark:text-gray-200"></div>
-    <p x-show="mode === 'preview' && !preview" x-cloak
-       class="{{ $previewClass }} font-serif text-lg italic text-gray-500 dark:text-gray-400">Nada para pré-visualizar.</p>
+        <div x-show="mode === 'preview' && preview" x-cloak x-html="preview"
+             class="md-content {{ $previewClass }} {{ $hasActions ? 'pb-16' : '' }} text-gray-800 dark:text-gray-200"></div>
+        <p x-show="mode === 'preview' && !preview" x-cloak
+           class="{{ $previewClass }} font-serif text-lg italic text-gray-500 dark:text-gray-400">Nada para pré-visualizar.</p>
+
+        @if ($hasActions)
+            <div class="absolute bottom-3 right-3 flex items-center gap-2">{{ $actions }}</div>
+        @endif
+    </div>
 
     @if ($allowImage)
         <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            Ao inserir uma imagem, o cursor fica dentro de <code class="font-mono">![ ]</code>:
+            Ao inserir uma imagem, o cursor fica dentro de <code class="font-sans font-medium text-gray-700 dark:text-gray-300">![]</code>:
             descreva ali o que a imagem mostra, para quem usa leitor de tela. Deixe vazio se a
             imagem for apenas decorativa.
         </p>

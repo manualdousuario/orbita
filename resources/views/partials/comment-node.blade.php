@@ -14,7 +14,7 @@
 @endphp
 
 <li wire:key="comment-{{ $node['id'] }}" id="comment-{{ $node['hashid'] }}"
-    @class(['scroll-mt-24', 'py-5 first:pt-0 last:pb-0' => $isRoot])>
+    @class(['scroll-mt-24', 'py-6 first:pt-0 last:pb-0' => $isRoot])>
     <div x-data="{ replying: false, collapsed: false }"
          x-init="$watch('replying', (open) => $dispatch('reply-toggled', { open }))"
          @if ($depth > 0) style="--reply-pad: {{ $replyPad }}px; --reply-gaps: {{ $depth }}" @endif
@@ -123,7 +123,7 @@
                     @endif
                 </div>
 
-                <div x-show="!collapsed" class="mt-1">
+                <div x-show="!collapsed" class="mt-3">
                     <div class="md-content md-content--comment max-w-[64ch] text-gray-800 dark:text-gray-200">
                         {!! \App\Support\InlineImages::decorate($node['content_html'], $node['media'] ?? [], auth()->user(), \App\Support\InlineImages::COMMENT_MAX) !!}
                     </div>
@@ -135,7 +135,7 @@
                         @if ($allowComments && $node['can_reply'])
                             <button type="button" x-on:click="replying = !replying; replying && $nextTick(() => $refs.replyForm.querySelector('textarea')?.focus())"
                                     class="inline-flex items-center gap-1.5 rounded-md py-3 text-sm font-medium text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                                <x-heroicon-o-arrow-uturn-left class="h-4 w-4" aria-hidden="true" />
+                                <x-heroicon-o-arrow-uturn-left class="h-6 w-6" aria-hidden="true" />
                                 Responder
                             </button>
                         @endif
@@ -145,7 +145,7 @@
                                 <button type="button" x-ref="trigger" @click="menu = !menu"
                                         aria-label="Opções do comentário" aria-haspopup="true" :aria-expanded="menu ? 'true' : 'false'"
                                         class="inline-flex items-center justify-center rounded-md px-1 py-3 text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                                    <x-heroicon-o-ellipsis-horizontal class="h-4 w-4" aria-hidden="true" />
+                                    <x-heroicon-o-ellipsis-horizontal class="h-6 w-6" aria-hidden="true" />
                                 </button>
 
                                 <div x-show="menu" x-transition @click.outside="menu = false" x-cloak

@@ -12,7 +12,7 @@
                 'justify-center bg-gray-100 p-3.5 hover:bg-gray-100 hover:text-gray-900 dark:bg-gray-800 dark:hover:bg-gray-800 dark:hover:text-gray-100' => $compact,
                 'min-w-6 justify-center px-1 py-3 hover:text-primary-600 dark:hover:text-primary-400' => ! $compact,
             ])>
-        <x-heroicon-o-share class="h-4 w-4" aria-hidden="true" />
+        <x-heroicon-o-share @class(['h-4 w-4' => $compact, 'h-6 w-6' => ! $compact]) aria-hidden="true" />
     </button>
 
     <span x-text="status" x-show="status" x-cloak aria-live="polite"

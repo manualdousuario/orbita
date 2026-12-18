@@ -99,15 +99,10 @@
                                 :summary="$summary" :reported="isset($meta['reported'][$id])" :key="'react-post-'.$id" />
 
             <a href="{{ $permalink }}#comentarios" wire:navigate
-               aria-label="{{ $count === 0 && ! $locked ? 'Comentar' : $count.' '.($count === 1 ? 'comentário' : 'comentários') }}"
+               aria-label="{{ $count === 0 && ! $locked ? 'Comentar (nenhum comentário ainda)' : $count.' '.($count === 1 ? 'comentário' : 'comentários') }}"
                 class="inline-flex items-center gap-1.5 py-3 text-sm text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                <x-heroicon-o-chat-bubble-left class="h-4 w-4" aria-hidden="true" />
-                @if ($count === 0 && ! $locked)
-                    <span aria-hidden="true">Comentar</span>
-                @else
-                    <span class="font-mono tabular-nums" aria-hidden="true">{{ $count }}</span>
-                    <span class="hidden sm:inline" aria-hidden="true">{{ $count === 1 ? 'comentário' : 'comentários' }}</span>
-                @endif
+                <x-heroicon-o-chat-bubble-left class="h-6 w-6" aria-hidden="true" />
+                <span class="font-mono tabular-nums" aria-hidden="true">{{ $count }}</span>
             </a>
 
             <x-bookmark-button :hashid="$post->hashid" :bookmarked="isset($meta['bookmarked'][$id])" :compact="false" />
@@ -118,7 +113,7 @@
                 <a href="{{ \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $id]) }}"
                        aria-label="Editar no admin" title="Editar no admin"
                         class="inline-flex items-center gap-1 py-3.5 text-sm text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                    <x-heroicon-o-wrench-screwdriver class="h-4 w-4" aria-hidden="true" />
+                    <x-heroicon-o-wrench-screwdriver class="h-6 w-6" aria-hidden="true" />
                 </a>
             @endif
         </div>
