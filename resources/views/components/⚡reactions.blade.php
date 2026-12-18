@@ -239,10 +239,10 @@ new class extends Component
                                 title="{{ $reaction['name'] }}" aria-label="{{ $reaction['name'] }}"
                                 aria-pressed="{{ $userReaction === $reaction['slug'] ? 'true' : 'false' }}"
                                 @class([
-                                    'flex rounded-full p-1 transition hover:-translate-y-0.5 hover:scale-110 focus-visible:scale-110 data-loading:pointer-events-none data-loading:opacity-50',
+                                    'flex rounded-full transition hover:-translate-y-0.5 hover:scale-110 focus-visible:scale-110 data-loading:pointer-events-none data-loading:opacity-50',
                                     'ring-2 ring-gray-300 ring-offset-1 dark:ring-gray-500 dark:ring-offset-gray-800' => $userReaction === $reaction['slug'],
                                 ])>
-                            <x-reaction-icon :emoji="$reaction['emoji']" class="h-7 w-7 text-xl" />
+                            <x-reaction-icon :emoji="$reaction['emoji']" class="h-9 w-9 text-2xl" />
                         </button>
                     @endforeach
                 </div>
@@ -263,9 +263,9 @@ new class extends Component
                     class="inline-flex min-h-9 items-center rounded-2xl px-1.5 font-mono text-sm tabular-nums text-gray-600 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
                     :class="expanded && 'bg-gray-100 dark:bg-gray-800'">
                 <span x-show="! expanded" class="flex items-center gap-1.5">
-                    <span class="flex items-center gap-0.5">
+                    <span class="flex -space-x-1">
                         @foreach ($sorted as $slug => $n)
-                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-5 w-5 text-base" />
+                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-5 w-5 text-base ring-2 ring-gray-50 dark:ring-gray-950" />
                         @endforeach
                     </span>
                     <span>{{ $total }}</span>
@@ -273,7 +273,7 @@ new class extends Component
                 <span x-show="expanded" x-cloak class="flex flex-wrap items-center gap-x-1 gap-y-0.5 py-0.5">
                     @foreach ($sorted as $slug => $n)
                         <span @class([
-                            'inline-flex items-center gap-1 rounded-full py-0.5 pl-1 pr-1.5',
+                            'inline-flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1.5',
                             'bg-white ring-1 ring-gray-300 dark:bg-gray-900 dark:ring-gray-600' => $userReaction === $slug,
                         ])>
                             <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-5 w-5 text-base" />
