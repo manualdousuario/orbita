@@ -89,7 +89,7 @@
             {{ $attributes->merge([
                 'rows' => $rows,
                 'placeholder' => $placeholder,
-                'class' => 'w-full ' . $textareaClass . ($hasActions ? ' pb-16' : '') . ' rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100',
+                'class' => 'block w-full ' . $textareaClass . ($hasActions ? ' pb-16' : '') . ' rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100',
             ]) }}></textarea>
 
         <ul x-show="mentionOpen" x-cloak

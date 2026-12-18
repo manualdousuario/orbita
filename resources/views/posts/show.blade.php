@@ -166,63 +166,63 @@
                 </div>
             @endif
 
-            <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-1 border-y border-gray-100 py-3 font-mono dark:border-gray-800">
+            <div class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 border-y sm:gap-x-4 border-gray-100 py-3 font-mono dark:border-gray-800">
                 <livewire:reactions type="post" :id="$post->id" :compact="false"
-                                    :summary="$reactionSummary" :key="'react-post-'.$post->id" />
+                                    :summary="$reactionSummary" :key="'react-post-'.$post->id">
+                    <a href="#comentarios"
+                       aria-label="{{ $commentCount === 0 && $post->allow_comments ? 'Comentar (nenhum comentário ainda)' : $commentCount.' '.($commentCount === 1 ? 'comentário' : 'comentários') }}"
+                       class="inline-flex items-center gap-1.5 py-3 text-sm text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+                        <x-heroicon-o-chat-bubble-left class="h-5 w-5" aria-hidden="true" />
+                    <span class="font-mono tabular-nums" aria-hidden="true">{{ $commentCount }}</span>
+                    </a>
 
-                <a href="#comentarios"
-                   aria-label="{{ $commentCount === 0 && $post->allow_comments ? 'Comentar (nenhum comentário ainda)' : $commentCount.' '.($commentCount === 1 ? 'comentário' : 'comentários') }}"
-                   class="inline-flex items-center gap-1.5 py-3 text-sm text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                    <x-heroicon-o-chat-bubble-left class="h-6 w-6" aria-hidden="true" />
-                <span class="font-mono tabular-nums" aria-hidden="true">{{ $commentCount }}</span>
-                </a>
+                    <x-bookmark-button :hashid="$post->hashid" :bookmarked="$isBookmarked" :compact="false" />
 
-                <x-bookmark-button :hashid="$post->hashid" :bookmarked="$isBookmarked" :compact="false" />
+                    <x-share-button :url="route('posts.show', ['hashid' => $post->hashid, 'slug' => $post->slug])"
+                                    :title="$post->title" :compact="false" />
 
-                <x-share-button :url="route('posts.show', ['hashid' => $post->hashid, 'slug' => $post->slug])"
-                                :title="$post->title" :compact="false" />
+                    @if ($canEdit || $canDelete || $canAdmin)
+                        <div class="relative order-last" x-data="{ menu: false }" @keydown.escape="menu = false; $refs.trigger.focus()">
+                            <button type="button" x-ref="trigger" @click="menu = !menu"
+                                    aria-label="Opções do post" aria-haspopup="true" :aria-expanded="menu ? 'true' : 'false'"
+                                    class="inline-flex items-center justify-center rounded-md px-1 py-3 text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
+                                <x-heroicon-o-ellipsis-horizontal class="h-5 w-5" aria-hidden="true" />
+                            </button>
 
-                @if ($canEdit || $canDelete || $canAdmin)
-                    <div class="relative order-last" x-data="{ menu: false }" @keydown.escape="menu = false; $refs.trigger.focus()">
-                        <button type="button" x-ref="trigger" @click="menu = !menu"
-                                aria-label="Opções do post" aria-haspopup="true" :aria-expanded="menu ? 'true' : 'false'"
-                                class="inline-flex items-center justify-center rounded-md px-1 py-3 text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                            <x-heroicon-o-ellipsis-horizontal class="h-6 w-6" aria-hidden="true" />
-                        </button>
-
-                        <div x-show="menu" x-transition @click.outside="menu = false" x-cloak
-                             class="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-md border border-gray-200 bg-white font-sans shadow-lg dark:border-gray-700 dark:bg-gray-800">
-                            @if ($canEdit)
-                                <a href="{{ route('posts.edit', ['hashid' => $post->hashid]) }}" wire:navigate
-                                    class="flex items-center gap-2 px-3 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
-                                    <x-heroicon-o-pencil-square class="h-4 w-4" aria-hidden="true" />
-                                    Editar
-                                </a>
-                            @endif
-                            @if ($canAdmin)
-                                <a href="{{ \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $post]) }}"
-                                    class="flex items-center gap-2 px-3 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
-                                    <x-heroicon-o-wrench-screwdriver class="h-4 w-4" aria-hidden="true" />
-                                    Editar no admin
-                                </a>
-                            @endif
-                            @if ($canDelete)
-                                <form method="POST" action="{{ route('posts.destroy', ['hashid' => $post->hashid]) }}"
-                                      x-data x-on:submit.prevent="
-                                          if (confirm('Deletar este post?')) { $el.submit() }
-                                      ">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                            class="flex w-full items-center gap-2 px-3 py-3 text-left text-sm text-red-600 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-700">
-                                        <x-heroicon-o-trash class="h-4 w-4" aria-hidden="true" />
-                                        Deletar
-                                    </button>
-                                </form>
-                            @endif
+                            <div x-show="menu" x-transition @click.outside="menu = false" x-cloak
+                                 class="absolute right-0 z-20 mt-1 w-44 overflow-hidden rounded-md border border-gray-200 bg-white font-sans shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                                @if ($canEdit)
+                                    <a href="{{ route('posts.edit', ['hashid' => $post->hashid]) }}" wire:navigate
+                                        class="flex items-center gap-2 px-3 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+                                        <x-heroicon-o-pencil-square class="h-4 w-4" aria-hidden="true" />
+                                        Editar
+                                    </a>
+                                @endif
+                                @if ($canAdmin)
+                                    <a href="{{ \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $post]) }}"
+                                        class="flex items-center gap-2 px-3 py-3 text-sm text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700">
+                                        <x-heroicon-o-wrench-screwdriver class="h-4 w-4" aria-hidden="true" />
+                                        Editar no admin
+                                    </a>
+                                @endif
+                                @if ($canDelete)
+                                    <form method="POST" action="{{ route('posts.destroy', ['hashid' => $post->hashid]) }}"
+                                          x-data x-on:submit.prevent="
+                                              if (confirm('Deletar este post?')) { $el.submit() }
+                                          ">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="flex w-full items-center gap-2 px-3 py-3 text-left text-sm text-red-600 hover:bg-gray-100 dark:text-red-400 dark:hover:bg-gray-700">
+                                            <x-heroicon-o-trash class="h-4 w-4" aria-hidden="true" />
+                                            Deletar
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
                         </div>
-                    </div>
-                @endif
+                    @endif
+                </livewire:reactions>
             </div>
         </article>
 

@@ -101,7 +101,7 @@
             <a href="{{ $permalink }}#comentarios" wire:navigate
                aria-label="{{ $count === 0 && ! $locked ? 'Comentar (nenhum comentário ainda)' : $count.' '.($count === 1 ? 'comentário' : 'comentários') }}"
                 class="inline-flex items-center gap-1.5 py-3 text-sm text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                <x-heroicon-o-chat-bubble-left class="h-6 w-6" aria-hidden="true" />
+                <x-heroicon-o-chat-bubble-left class="h-5 w-5" aria-hidden="true" />
                 <span class="font-mono tabular-nums" aria-hidden="true">{{ $count }}</span>
             </a>
 
@@ -113,7 +113,7 @@
                 <a href="{{ \App\Filament\Resources\Posts\PostResource::getUrl('edit', ['record' => $id]) }}"
                        aria-label="Editar no admin" title="Editar no admin"
                         class="inline-flex items-center gap-1 py-3.5 text-sm text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                    <x-heroicon-o-wrench-screwdriver class="h-6 w-6" aria-hidden="true" />
+                    <x-heroicon-o-wrench-screwdriver class="h-5 w-5" aria-hidden="true" />
                 </a>
             @endif
         </div>

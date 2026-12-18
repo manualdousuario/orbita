@@ -21,7 +21,7 @@
     $label = $bookmarked ? 'Deixar de acompanhar' : 'Acompanhar post';
     $hint = 'Receba uma notificação quando alguém comentar neste post';
 
-    $size = $compact ? 'h-4 w-4' : 'h-6 w-6';
+    $size = $compact ? 'h-4 w-4' : 'h-5 w-5';
     $solidClass = $size.($bookmarked ? '' : ' hidden');
     $outlineClass = $size.($bookmarked ? ' hidden' : '');
 @endphp

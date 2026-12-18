@@ -196,7 +196,7 @@ new class extends Component
 @endphp
 
 <div class="contents">
-    <div class="-ml-2 flex w-full min-w-0 items-center gap-1 text-sm sm:mr-auto sm:w-auto">
+    <div class="-ml-2 mr-auto flex min-w-0 items-center gap-1 text-sm">
     @if ($announcement !== '')
         <p role="status" aria-live="polite" class="sr-only">{{ $announcement }}</p>
     @endif
@@ -222,11 +222,11 @@ new class extends Component
                     aria-pressed="{{ $mine ? 'true' : 'false' }}"
                     class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-2 text-gray-500 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">
                 @if ($mine)
-                    <x-reaction-icon :emoji="$mine['emoji']" class="h-6 w-6" />
+                    <x-reaction-icon :emoji="$mine['emoji']" class="h-5 w-5" />
                     <span class="hidden font-sans text-sm font-semibold sm:inline dark:brightness-150"
                           @if ($mineColor) style="color: {{ $mineColor }}" @endif>{{ $mine['name'] }}</span>
                 @else
-                    <x-heroicon-o-hand-thumb-up class="h-6 w-6" aria-hidden="true" />
+                    <x-heroicon-o-hand-thumb-up class="h-5 w-5" aria-hidden="true" />
                 @endif
             </button>
 
@@ -239,10 +239,10 @@ new class extends Component
                                 title="{{ $reaction['name'] }}" aria-label="{{ $reaction['name'] }}"
                                 aria-pressed="{{ $userReaction === $reaction['slug'] ? 'true' : 'false' }}"
                                 @class([
-                                    'flex rounded-full transition hover:-translate-y-0.5 hover:scale-110 focus-visible:scale-110 data-loading:pointer-events-none data-loading:opacity-50',
+                                    'flex rounded-full p-1 transition hover:-translate-y-0.5 hover:scale-110 focus-visible:scale-110 data-loading:pointer-events-none data-loading:opacity-50',
                                     'ring-2 ring-gray-300 ring-offset-1 dark:ring-gray-500 dark:ring-offset-gray-800' => $userReaction === $reaction['slug'],
                                 ])>
-                            <x-reaction-icon :emoji="$reaction['emoji']" class="h-9 w-9 text-2xl" />
+                            <x-reaction-icon :emoji="$reaction['emoji']" class="h-7 w-7 text-xl" />
                         </button>
                     @endforeach
                 </div>
@@ -251,7 +251,7 @@ new class extends Component
     @else
         <a href="{{ $gateUrl }}" rel="nofollow" aria-label="{{ $gateVerb }}"
            class="inline-flex min-h-11 items-center rounded-full px-2 text-gray-500 transition hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">
-            <x-heroicon-o-hand-thumb-up class="h-6 w-6" aria-hidden="true" />
+            <x-heroicon-o-hand-thumb-up class="h-5 w-5" aria-hidden="true" />
         </a>
     @endif
 
@@ -263,9 +263,9 @@ new class extends Component
                     class="inline-flex min-h-9 items-center rounded-2xl px-1.5 font-mono text-sm tabular-nums text-gray-600 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
                     :class="expanded && 'bg-gray-100 dark:bg-gray-800'">
                 <span x-show="! expanded" class="flex items-center gap-1.5">
-                    <span class="flex -space-x-1.5">
+                    <span class="flex items-center gap-0.5">
                         @foreach ($sorted as $slug => $n)
-                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-6 w-6 text-base ring-2 ring-gray-50 dark:ring-gray-950" />
+                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-5 w-5 text-base" />
                         @endforeach
                     </span>
                     <span>{{ $total }}</span>
@@ -273,10 +273,10 @@ new class extends Component
                 <span x-show="expanded" x-cloak class="flex flex-wrap items-center gap-x-1 gap-y-0.5 py-0.5">
                     @foreach ($sorted as $slug => $n)
                         <span @class([
-                            'inline-flex items-center gap-1 rounded-full py-0.5 pl-0.5 pr-1.5',
+                            'inline-flex items-center gap-1 rounded-full py-0.5 pl-1 pr-1.5',
                             'bg-white ring-1 ring-gray-300 dark:bg-gray-900 dark:ring-gray-600' => $userReaction === $slug,
                         ])>
-                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-6 w-6 text-base" />
+                            <x-reaction-icon :emoji="$types[$slug]['emoji'] ?? ''" class="h-5 w-5 text-base" />
                             {{ $n }}
                         </span>
                     @endforeach
@@ -286,13 +286,20 @@ new class extends Component
     @endif
     </div>
 
+    {{-- No post, as ações chegam pelo slot e ficam num bloco só com o ⋯ de denúncia,
+         para quebrarem de linha juntas quando não couberem ao lado das reações. --}}
+    @if ($slots->has('default'))
+        <div class="ml-auto flex items-center gap-x-3 sm:gap-x-4">
+            {{ $slots['default'] }}
+    @endif
+
     @if ($canReport)
         <div class="relative order-last" x-data="{ open: false, reportOpen: false }"
              @keydown.escape="open = false; $refs.more.focus()">
             <button type="button" x-ref="more" @click="open = !open"
                     aria-haspopup="true" :aria-expanded="open ? 'true' : 'false'" aria-label="Mais ações"
                     class="inline-flex items-center rounded-md px-1 py-3 text-sm text-gray-500 transition hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                <x-heroicon-o-ellipsis-horizontal class="h-6 w-6" aria-hidden="true" />
+                <x-heroicon-o-ellipsis-horizontal class="h-5 w-5" aria-hidden="true" />
             </button>
 
             <div x-show="open" x-transition @click.outside="open = false; reportOpen = false" x-cloak
@@ -331,6 +338,10 @@ new class extends Component
                     </form>
                 @endif
             </div>
+        </div>
+    @endif
+
+    @if ($slots->has('default'))
         </div>
     @endif
 </div>
