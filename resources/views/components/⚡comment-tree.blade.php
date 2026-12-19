@@ -364,9 +364,9 @@ new class extends Component
     @island('comment-toolbar')
         <div class="flex flex-wrap items-center justify-between gap-3">
             <h2 class="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
-                Comentários ({{ $this->total }})
+                {{ $this->total }} {{ $this->total === 1 ? 'comentário' : 'comentários' }}
                 @if ($this->newCount > 0)
-                    <span class="rounded-full bg-primary-600 px-2 py-0.5 font-mono text-xs font-semibold text-white"
+                    <span class="rounded-full bg-red-600 px-2 py-0.5 font-mono text-xs font-semibold text-white"
                           title="Comentários publicados desde a sua última visita">
                         {{ $this->newCount }} {{ $this->newCount === 1 ? 'novo' : 'novos' }}
                     </span>

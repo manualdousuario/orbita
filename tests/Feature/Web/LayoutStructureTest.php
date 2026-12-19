@@ -76,6 +76,6 @@ it('a closed thread explains itself under the comments heading', function () {
     $html = (string) get(route('posts.show', ['hashid' => $post->hashid, 'slug' => $post->slug]))
         ->assertOk()->getContent();
 
-    expect(strpos($html, 'Comentários ('))->toBeLessThan(strpos($html, 'Os comentários fecharam depois de'));
+    expect(strpos($html, '0 comentários'))->toBeLessThan(strpos($html, 'Os comentários fecharam depois de'));
     expect($html)->toContain('Ninguém comentou neste post.');
 });

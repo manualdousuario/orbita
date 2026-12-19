@@ -78,7 +78,7 @@
                             @endif
 
                             @if ($node['is_new'] ?? false)
-                                <span class="shrink-0 rounded bg-primary-600 px-1.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wide text-white"
+                                <span class="shrink-0 rounded bg-red-600 px-1.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wide text-white"
                                       title="Publicado desde a sua última visita">Novo</span>
                             @endif
 
