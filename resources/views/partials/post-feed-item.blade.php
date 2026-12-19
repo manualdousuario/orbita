@@ -11,6 +11,11 @@
     $showAuthor = ! ($hideAuthor ?? false);
     $when = $post->published_at ?? $post->created_at ?? null;
     $count = (int) ($post->comment_count ?? 0);
+    $unread = (int) ($meta['unread'][$id] ?? 0);
+    $newSince = $meta['new_since'] ?? null;
+    $isNewPost = $newSince !== null && $when !== null
+        && \Illuminate\Support\Carbon::parse($when)->greaterThan($newSince)
+        && (int) ($post->user_id ?? 0) !== (int) auth()->id();
     $summary = ($meta['summaries'][$id] ?? ['reactions' => [], 'score' => 0, 'count' => 0])
         + ['user_reaction' => $meta['mine'][$id] ?? null];
     $score = (int) $summary['score'];
@@ -58,6 +63,10 @@
                    class="break-words text-gray-900 visited:text-visited hover:text-primary-600 dark:text-gray-100 dark:visited:text-visited dark:hover:text-primary-400">
                     {{ $post->title }}
                 </a>
+                @if ($isNewPost)
+                    <span class="ml-1 inline-block rounded bg-red-600 px-1.5 py-0.5 align-middle font-mono text-xs font-semibold uppercase tracking-wide text-white"
+                          title="Publicado desde a sua última visita">Novo</span>
+                @endif
             </h2>
 
             @if ($domain)
@@ -99,9 +108,21 @@
                                 :summary="$summary" :reported="isset($meta['reported'][$id])" :key="'react-post-'.$id" />
 
             <a href="{{ $permalink }}#comentarios" wire:navigate
-               aria-label="{{ $count === 0 && ! $locked ? 'Comentar (nenhum comentário ainda)' : $count.' '.($count === 1 ? 'comentário' : 'comentários') }}"
-                class="inline-flex items-center gap-1.5 py-3 text-sm text-gray-500 transition-colors hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400">
-                <x-heroicon-o-chat-bubble-left class="h-5 w-5" aria-hidden="true" />
+               aria-label="{{ $count === 0 && ! $locked ? 'Comentar (nenhum comentário ainda)' : $count.' '.($count === 1 ? 'comentário' : 'comentários').($unread > 0 ? ', '.$unread.' '.($unread === 1 ? 'novo' : 'novos') : '') }}"
+               @if ($unread > 0) title="{{ $unread }} {{ $unread === 1 ? 'comentário novo' : 'comentários novos' }} desde a sua última visita" @endif
+               @class([
+                   'inline-flex items-center gap-1.5 py-3 text-sm transition-colors',
+                   'text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400' => $unread === 0,
+                   'font-bold text-gray-900 hover:text-primary-600 dark:text-gray-100 dark:hover:text-primary-400' => $unread > 0,
+               ])>
+                @if ($unread > 0)
+                    <span class="relative inline-flex" aria-hidden="true">
+                        <x-heroicon-o-chat-bubble-left class="h-5 w-5 [&_path]:stroke-[2.25]" />
+                        <span class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-red-600 ring-2 ring-gray-50 dark:bg-red-500 dark:ring-gray-950"></span>
+                    </span>
+                @else
+                    <x-heroicon-o-chat-bubble-left class="h-5 w-5" aria-hidden="true" />
+                @endif
                 <span class="font-mono tabular-nums" aria-hidden="true">{{ $count }}</span>
             </a>
 

@@ -37,6 +37,8 @@ return [
         'max_url_length' => 2048,
         'draft_sync_seconds' => 15,
         'draft_ttl_days' => 30,
+        // Visitas a posts (destaque de comentários novos) mais antigas que isso são apagadas.
+        'visit_ttl_days' => (int) env('ORBITA_POST_VISIT_TTL_DAYS', 180),
     ],
 
     'comments' => [
