@@ -464,7 +464,7 @@ new class extends Component
                             x-text="mode === 'markdown' ? 'Prévia' : 'Editar'"></button>
                     <button type="submit" wire:loading.attr="disabled" wire:target="save"
                             class="rounded-md bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
-                        <span wire:loading.remove wire:target="save">{{ $isEdit ? 'Atualizar post' : 'Publicar' }}</span>
+                        <span wire:loading.remove wire:target="save">{{ $isEdit ? 'Atualizar' : 'Publicar' }}</span>
                         <span wire:loading wire:target="save">Salvando...</span>
                     </button>
                 </x-slot:actions>
