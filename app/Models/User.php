@@ -94,6 +94,7 @@ class User extends Authenticatable implements FilamentUser, HasName, MustVerifyE
             'notify_follows_email' => 'boolean',
             'notify_follows_system' => 'boolean',
             'last_login_at' => 'datetime',
+            'last_seen_at' => 'datetime',
             'username_changed_at' => 'datetime',
             'anonymized_at' => 'datetime',
             'role' => UserRole::class,

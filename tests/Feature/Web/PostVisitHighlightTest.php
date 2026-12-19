@@ -159,3 +159,49 @@ it('a limpeza apaga visitas antigas', function () {
 
     expect(DB::table('post_visits')->pluck('post_id')->all())->toBe([$recent->id]);
 });
+
+it('marca como novos os posts publicados desde a visita anterior ao site', function () {
+    config(['orbita.home.default_tab' => 'all']);
+    $user = visitReader();
+    DB::table('users')->where('id', $user->id)->update(['last_seen_at' => now()->subHours(3)]);
+    Post::factory()->create(['title' => 'Post antigo', 'published_at' => now()->subHours(5)]);
+    Post::factory()->create(['title' => 'Post fresquinho', 'published_at' => now()->subHour()]);
+    Post::factory()->create(['title' => 'Meu post', 'user_id' => $user->id, 'published_at' => now()->subHour()]);
+
+    actingAs($user->refresh());
+    $html = (string) get('/all')->assertOk()->getContent();
+
+    expect(substr_count($html, 'title="Publicado desde a sua última visita"'))->toBe(1);
+    expect(strpos($html, 'Publicado desde a sua última visita'))->toBeGreaterThan(strpos($html, 'Post fresquinho'));
+    expect(DB::table('users')->where('id', $user->id)->value('last_seen_at'))->not->toBeNull();
+
+    // Navegar de novo dentro da mesma visita mantém o destaque.
+    $html = (string) get('/all')->assertOk()->getContent();
+    expect(substr_count($html, 'title="Publicado desde a sua última visita"'))->toBe(1);
+});
+
+it('o primeiro acesso não marca posts como novos', function () {
+    config(['orbita.home.default_tab' => 'all']);
+    $user = visitReader();
+    Post::factory()->create(['published_at' => now()->subMinutes(10)]);
+
+    actingAs($user);
+    get('/all')->assertOk()->assertDontSee('title="Publicado desde a sua última visita"', false);
+});
+
+it('após 1 h de ausência a referência passa a ser o último acesso', function () {
+    config(['orbita.home.default_tab' => 'all']);
+    $user = visitReader();
+    DB::table('users')->where('id', $user->id)->update(['last_seen_at' => now()->subMinutes(20)]);
+    Post::factory()->create(['published_at' => now()->subMinutes(10)]);
+
+    actingAs($user->refresh());
+    get('/all')->assertOk()->assertSee('title="Publicado desde a sua última visita"', false);
+    // Ausência curta: dentro da mesma visita, o post continua novo.
+    Carbon::setTestNow(now()->addMinutes(30));
+    get('/all')->assertOk()->assertSee('title="Publicado desde a sua última visita"', false);
+    // Ausência de mais de 1 h: começa uma visita nova e o post deixa de ser novo.
+    Carbon::setTestNow(now()->addMinutes(90));
+    get('/all')->assertOk()->assertDontSee('title="Publicado desde a sua última visita"', false);
+    Carbon::setTestNow();
+});

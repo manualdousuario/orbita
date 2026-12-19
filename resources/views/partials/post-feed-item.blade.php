@@ -12,6 +12,10 @@
     $when = $post->published_at ?? $post->created_at ?? null;
     $count = (int) ($post->comment_count ?? 0);
     $unread = (int) ($meta['unread'][$id] ?? 0);
+    $newSince = $meta['new_since'] ?? null;
+    $isNewPost = $newSince !== null && $when !== null
+        && \Illuminate\Support\Carbon::parse($when)->greaterThan($newSince)
+        && (int) ($post->user_id ?? 0) !== (int) auth()->id();
     $summary = ($meta['summaries'][$id] ?? ['reactions' => [], 'score' => 0, 'count' => 0])
         + ['user_reaction' => $meta['mine'][$id] ?? null];
     $score = (int) $summary['score'];
@@ -59,6 +63,10 @@
                    class="break-words text-gray-900 visited:text-visited hover:text-primary-600 dark:text-gray-100 dark:visited:text-visited dark:hover:text-primary-400">
                     {{ $post->title }}
                 </a>
+                @if ($isNewPost)
+                    <span class="ml-1 inline-block rounded bg-red-600 px-1.5 py-0.5 align-middle font-mono text-xs font-semibold uppercase tracking-wide text-white"
+                          title="Publicado desde a sua última visita">Novo</span>
+                @endif
             </h2>
 
             @if ($domain)
