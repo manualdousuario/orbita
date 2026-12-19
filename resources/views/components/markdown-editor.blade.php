@@ -8,8 +8,9 @@
 ])
 
 @php
-    // Buttons (e.g. Publicar) can sit inside the field, bottom right; leave room for them.
+    // Buttons (e.g. Publicar) sit inside the field's frame, in a row below the text, so long text never runs behind them.
     $hasActions = $actions !== null && trim((string) $actions) !== '';
+    $fieldClass = 'rounded-md border border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800';
 @endphp
 
 <div x-data="markdownEditor(@js(['allowImage' => $allowImage]))"
@@ -71,7 +72,8 @@
                @change="onFilePicked($event)" class="hidden">
     @endif
 
-    <div class="relative">
+    <div class="relative{{ $hasActions ? ' ' . $fieldClass . ' focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500' : '' }}"
+         @if ($hasActions) :class="mode === 'preview' && '!border-transparent !bg-transparent !ring-0'" @endif>
         <textarea
             x-ref="textarea"
             x-show="mode === 'markdown'"
@@ -89,7 +91,7 @@
             {{ $attributes->merge([
                 'rows' => $rows,
                 'placeholder' => $placeholder,
-                'class' => 'block w-full ' . $textareaClass . ($hasActions ? ' pb-16' : '') . ' rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100',
+                'class' => 'block w-full ' . $textareaClass . ($hasActions ? ' rounded-t-md border-0 bg-transparent focus:outline-none' : ' ' . $fieldClass . ' focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500') . ' px-3 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 dark:text-gray-100',
             ]) }}></textarea>
 
         <ul x-show="mentionOpen" x-cloak
@@ -119,12 +121,12 @@
         </ul>
 
         <div x-show="mode === 'preview' && preview" x-cloak x-html="preview"
-             class="md-content {{ $previewClass }} {{ $hasActions ? 'pb-16' : '' }} text-gray-800 dark:text-gray-200"></div>
+             class="md-content {{ $previewClass }} text-gray-800 dark:text-gray-200"></div>
         <p x-show="mode === 'preview' && !preview" x-cloak
            class="{{ $previewClass }} font-serif text-lg italic text-gray-500 dark:text-gray-400">Nada para pré-visualizar.</p>
 
         @if ($hasActions)
-            <div class="absolute bottom-3 right-3 flex items-center gap-2">{{ $actions }}</div>
+            <div class="flex flex-wrap items-center justify-end gap-2 p-3" :class="mode === 'preview' && '!px-0'">{{ $actions }}</div>
         @endif
     </div>
 

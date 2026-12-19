@@ -441,31 +441,32 @@ new class extends Component
                                placeholder="Escreva seu conteúdo aqui..."
                                allow-image
                                textarea-class="min-h-[320px]"
-                               preview-class="min-h-[320px] max-w-none md-content--post" />
+                               preview-class="min-h-[320px] max-w-none md-content--post">
+                <x-slot:actions>
+                    @unless ($isEdit)
+                        <p class="mr-auto text-sm text-gray-500 dark:text-gray-400" role="status" aria-live="polite" x-text="statusText" x-cloak></p>
+                        <template x-if="hasDraft">
+                            <button type="button" @click="discard()"
+                                    class="rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+                                    x-text="confirmingDiscard ? 'Clique de novo para descartar' : 'Descartar rascunho'"></button>
+                        </template>
+                    @endunless
+                    @if ($isEdit && $postHashid)
+                        <a href="{{ route('posts.show', ['hashid' => $postHashid, 'slug' => $postSlug]) }}" wire:navigate
+                           class="rounded-md px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">Cancelar</a>
+                    @endif
+                    <button type="submit" wire:loading.attr="disabled" wire:target="save"
+                            class="rounded-md bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
+                        <span wire:loading.remove wire:target="save">{{ $isEdit ? 'Atualizar post' : 'Criar post' }}</span>
+                        <span wire:loading wire:target="save">Salvando...</span>
+                    </button>
+                </x-slot:actions>
+            </x-markdown-editor>
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                 {{ \App\Support\ImageFormats::label() }}. Máx {{ (int) (((int) config('orbita.posts.image_max_size', 10485760)) / 1048576) }} MB por imagem. Limite: {{ config('orbita.limit_images_post', 5) }} imagens.
             </p>
             @error('content') <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p> @enderror
         </div>
 
-        <div class="flex flex-wrap items-center justify-end gap-2">
-            @unless ($isEdit)
-                <p class="mr-auto text-sm text-gray-500 dark:text-gray-400" role="status" aria-live="polite" x-text="statusText" x-cloak></p>
-                <template x-if="hasDraft">
-                    <button type="button" @click="discard()"
-                            class="rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                            x-text="confirmingDiscard ? 'Clique de novo para descartar' : 'Descartar rascunho'"></button>
-                </template>
-            @endunless
-            @if ($isEdit && $postHashid)
-                <a href="{{ route('posts.show', ['hashid' => $postHashid, 'slug' => $postSlug]) }}" wire:navigate
-                   class="rounded-md px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">Cancelar</a>
-            @endif
-            <button type="submit" wire:loading.attr="disabled" wire:target="save"
-                    class="rounded-md bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
-                <span wire:loading.remove wire:target="save">{{ $isEdit ? 'Atualizar post' : 'Criar post' }}</span>
-                <span wire:loading wire:target="save">Salvando...</span>
-            </button>
-        </div>
     </form>
 </div>
