@@ -441,23 +441,30 @@ new class extends Component
                                placeholder="Escreva seu conteúdo aqui..."
                                allow-image
                                textarea-class="min-h-[320px]"
-                               preview-class="min-h-[320px] max-w-none md-content--post">
+                               preview-class="min-h-[320px] max-w-none md-content--post"
+                               :toolbar-preview="false">
                 <x-slot:actions>
                     @unless ($isEdit)
-                        <p class="mr-auto text-sm text-gray-500 dark:text-gray-400" role="status" aria-live="polite" x-text="statusText" x-cloak></p>
-                        <template x-if="hasDraft">
-                            <button type="button" @click="discard()"
-                                    class="rounded-md px-3 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
-                                    x-text="confirmingDiscard ? 'Clique de novo para descartar' : 'Descartar rascunho'"></button>
-                        </template>
+                        <div class="mr-auto flex flex-wrap items-center gap-2">
+                            <p class="text-sm text-gray-500 dark:text-gray-400" role="status" aria-live="polite" x-text="statusText" x-cloak></p>
+                            <template x-if="hasDraft">
+                                <button type="button" @click="discard()"
+                                        :aria-label="confirmingDiscard ? 'Clique de novo para descartar o rascunho' : 'Descartar rascunho'"
+                                        class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                                        x-text="confirmingDiscard ? 'Confirmar?' : 'Descartar?'"></button>
+                            </template>
+                        </div>
                     @endunless
                     @if ($isEdit && $postHashid)
                         <a href="{{ route('posts.show', ['hashid' => $postHashid, 'slug' => $postSlug]) }}" wire:navigate
                            class="rounded-md px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800">Cancelar</a>
                     @endif
+                    <button type="button" @click="toggleMode()"
+                            class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                            x-text="mode === 'markdown' ? 'Prévia' : 'Editar'"></button>
                     <button type="submit" wire:loading.attr="disabled" wire:target="save"
                             class="rounded-md bg-primary-600 px-5 py-2 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50">
-                        <span wire:loading.remove wire:target="save">{{ $isEdit ? 'Atualizar post' : 'Criar post' }}</span>
+                        <span wire:loading.remove wire:target="save">{{ $isEdit ? 'Atualizar post' : 'Publicar' }}</span>
                         <span wire:loading wire:target="save">Salvando...</span>
                     </button>
                 </x-slot:actions>

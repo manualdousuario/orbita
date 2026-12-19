@@ -5,6 +5,7 @@
     'textareaClass' => 'min-h-[260px] max-w-[640px]',
     'previewClass' => 'min-h-[260px] max-w-none',
     'actions' => null,
+    'toolbarPreview' => true,
 ])
 
 @php
@@ -62,9 +63,11 @@
                   class="ml-1 shrink-0 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Enviando…</span>
         @endif
 
+        @if ($toolbarPreview)
         <button type="button" @click="toggleMode()"
                 class="ml-auto inline-flex h-9 shrink-0 items-center whitespace-nowrap px-3 text-sm font-medium text-primary-700 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-gray-700"
                 x-text="mode === 'markdown' ? 'Pré-visualizar' : 'Editar'"></button>
+        @endif
     </div>
 
     @if ($allowImage)
