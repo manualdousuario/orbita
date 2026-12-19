@@ -2,9 +2,9 @@
 
 use App\Http\Middleware\LogHttpAccess;
 use App\Http\Middleware\LogoutBannedUser;
-use App\Http\Middleware\TrackSiteVisit;
 use App\Http\Middleware\SetEdgeCacheHeaders;
 use App\Http\Middleware\SetSecurityHeaders;
+use App\Http\Middleware\TrackSiteVisit;
 use App\Support\PermanentMailFailure;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;

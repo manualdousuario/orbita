@@ -8,13 +8,14 @@ use App\Services\BookmarkService;
 use App\Services\PostVisitService;
 use App\Services\ReactionService;
 use App\Services\ReportService;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class FeedRowMeta
 {
     /**
      * @param  list<int>  $ids
-     * @return array{summaries: array, mine: array, bookmarked: array, images: array<int, Media>, reported: array, tags: array<int, list<object>>, unread: array<int, int>, new_since: ?\Illuminate\Support\Carbon}
+     * @return array{summaries: array, mine: array, bookmarked: array, images: array<int, Media>, reported: array, tags: array<int, list<object>>, unread: array<int, int>, new_since: ?Carbon}
      */
     public static function for(array $ids): array
     {
