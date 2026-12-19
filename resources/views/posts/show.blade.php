@@ -240,7 +240,8 @@
                 <livewire:comment-form :post-id="$post->id" />
             @endif
 
-            <livewire:comment-tree :post-id="$post->id" :allow-comments="$post->allow_comments" :closed-notice="$closedNotice" />
+            <livewire:comment-tree :post-id="$post->id" :allow-comments="$post->allow_comments" :closed-notice="$closedNotice"
+                                 :new-since="$previousVisit?->toIso8601String()" />
         </section>
     </div>
 </x-layouts.app>

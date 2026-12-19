@@ -11,6 +11,7 @@ use App\Services\CommentService;
 use App\Services\MetaTagsService;
 use App\Services\OembedService;
 use App\Services\PostService;
+use App\Services\PostVisitService;
 use App\Services\ReactionService;
 use App\Support\Markdown;
 use Illuminate\Http\RedirectResponse;
@@ -43,6 +44,11 @@ class PostController extends Controller
             ->whereNull('version_of')
             ->whereIn('status', ['published', 'closed'])
             ->firstOrFail();
+
+        // Lê a visita anterior antes de gravar a de agora: ela marca o que é novo.
+        $previousVisit = auth()->check()
+            ? app(PostVisitService::class)->record((int) auth()->id(), (int) $post->id)
+            : null;
 
         $contentHtml = Markdown::toHtml((string) $post->content);
 
@@ -87,6 +93,7 @@ class PostController extends Controller
             'oembedHtml' => $oembedHtml,
             'oembedType' => $oembedType,
             'meta' => $meta,
+            'previousVisit' => $previousVisit,
             'canEdit' => $this->canEdit($post),
             'canDelete' => $this->canDelete($post),
             'canAdmin' => auth()->user()?->isStaff() ?? false,

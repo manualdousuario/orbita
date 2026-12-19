@@ -35,3 +35,7 @@ Schedule::command('orbita:sitemap-generate')
 Schedule::command('orbita:post-drafts-prune')
     ->daily()
     ->withoutOverlapping(30);
+
+Schedule::command('orbita:post-visits-prune')
+    ->daily()
+    ->withoutOverlapping(30);

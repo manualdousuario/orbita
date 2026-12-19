@@ -30,6 +30,12 @@ new class extends Component
     #[Locked]
     public string $sort = 'newest';
 
+    /** Visita anterior do usuário (ISO 8601): comentários de outros depois dela são "novos". */
+    #[Locked]
+    public ?string $newSince = null;
+
+    private int $newCountMemo = 0;
+
     /** Batched per render, not Livewire state. @var array<int, array<string, mixed>> */
     private array $summaries = [];
 
@@ -63,9 +69,10 @@ new class extends Component
 
     private bool $renderAllLoadedPages = false;
 
-    public function mount(int $postId, bool $allowComments = true, ?string $closedNotice = null): void
+    public function mount(int $postId, bool $allowComments = true, ?string $closedNotice = null, ?string $newSince = null): void
     {
         $this->postId = $postId;
+        $this->newSince = auth()->check() ? $newSince : null;
         $this->allowComments = $allowComments;
         $this->closedNotice = $closedNotice;
 
@@ -261,11 +268,29 @@ new class extends Component
         }
 
         $this->totalMemo = $all->count();
+        $this->newCountMemo = $all->filter(fn (Comment $c) => $this->isNew($c))->count();
 
         return $this->pageMemo = [
             'paginator' => $paginator,
             'tree' => $this->build($byParent, 0),
         ];
+    }
+
+    private function isNew(Comment $c): bool
+    {
+        return $this->newSince !== null
+            && $c->created_at !== null
+            && $c->created_at->greaterThan($this->newSince)
+            && (int) $c->user_id !== (int) auth()->id();
+    }
+
+    public function getNewCountProperty(): int
+    {
+        if ($this->totalMemo === null) {
+            $this->buildPage();
+        }
+
+        return $this->newCountMemo;
     }
 
     public function getTotalProperty(): int
@@ -317,6 +342,7 @@ new class extends Component
                 'created_at' => $c->created_at,
                 'edited_at' => $c->edited_at,
                 'nesting_level' => (int) $c->nesting_level,
+                'is_new' => $this->isNew($c),
                 'is_op' => $this->postAuthorId !== null && (int) $c->user_id === $this->postAuthorId,
                 'media' => $c->media,
                 'can_reply' => $user !== null && (int) $c->nesting_level < $maxNesting,
@@ -337,8 +363,14 @@ new class extends Component
      x-on:comment-created.window="$event.detail.postId === {{ $postId }} && anchorComment($event.detail.hashid)">
     @island('comment-toolbar')
         <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">
+            <h2 class="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-gray-100">
                 Comentários ({{ $this->total }})
+                @if ($this->newCount > 0)
+                    <span class="rounded-full bg-primary-600 px-2 py-0.5 font-mono text-xs font-semibold text-white"
+                          title="Comentários publicados desde a sua última visita">
+                        {{ $this->newCount }} {{ $this->newCount === 1 ? 'novo' : 'novos' }}
+                    </span>
+                @endif
             </h2>
 
             @if ($this->total > 0)

@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Media;
 use App\Services\BookmarkService;
+use App\Services\PostVisitService;
 use App\Services\ReactionService;
 use App\Services\ReportService;
 use Illuminate\Support\Facades\DB;
@@ -12,12 +13,12 @@ class FeedRowMeta
 {
     /**
      * @param  list<int>  $ids
-     * @return array{summaries: array, mine: array, bookmarked: array, images: array<int, Media>, reported: array, tags: array<int, list<object>>}
+     * @return array{summaries: array, mine: array, bookmarked: array, images: array<int, Media>, reported: array, tags: array<int, list<object>>, unread: array<int, int>}
      */
     public static function for(array $ids): array
     {
         if ($ids === []) {
-            return ['summaries' => [], 'mine' => [], 'bookmarked' => [], 'images' => [], 'reported' => [], 'tags' => []];
+            return ['summaries' => [], 'mine' => [], 'bookmarked' => [], 'images' => [], 'reported' => [], 'tags' => [], 'unread' => []];
         }
 
         $reactions = app(ReactionService::class);
@@ -30,6 +31,7 @@ class FeedRowMeta
             'images' => self::firstImagesFor($ids),
             'reported' => array_flip(app(ReportService::class)->reportedIdsFor($userId, 'post', $ids)),
             'tags' => self::tagsFor($ids),
+            'unread' => app(PostVisitService::class)->unreadCountsFor($userId, $ids),
         ];
     }
 

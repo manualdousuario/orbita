@@ -77,6 +77,11 @@
                                       title="OP do post">OP</span>
                             @endif
 
+                            @if ($node['is_new'] ?? false)
+                                <span class="shrink-0 rounded bg-primary-600 px-1.5 py-0.5 font-mono text-xs font-semibold uppercase tracking-wide text-white"
+                                      title="Publicado desde a sua última visita">Novo</span>
+                            @endif
+
                             <span class="ml-auto flex shrink-0 items-center gap-2 pl-2 font-mono text-gray-500 dark:text-gray-400">
                                 @if ($node['edited_at'])
                                     <a href="{{ route('comments.revisions', ['hashid' => $node['hashid']]) }}" wire:navigate
