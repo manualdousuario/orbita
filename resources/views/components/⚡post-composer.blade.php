@@ -450,7 +450,10 @@ new class extends Component
                             <template x-if="hasDraft">
                                 <button type="button" @click="discard()"
                                         :aria-label="confirmingDiscard ? 'Clique de novo para descartar o rascunho' : 'Descartar rascunho'"
-                                        class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700"
+                                        class="rounded-md border px-3 py-2 text-sm font-medium"
+                                        :class="confirmingDiscard
+                                            ? 'border-red-600 bg-red-600 text-white hover:bg-red-700 dark:border-red-500 dark:bg-red-600 dark:hover:bg-red-500'
+                                            : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200 dark:hover:bg-gray-700'"
                                         x-text="confirmingDiscard ? 'Confirmar?' : 'Descartar?'"></button>
                             </template>
                         </div>
