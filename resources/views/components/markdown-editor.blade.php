@@ -5,11 +5,13 @@
     'textareaClass' => 'min-h-[260px] max-w-[640px]',
     'previewClass' => 'min-h-[260px] max-w-none',
     'actions' => null,
+    'toolbarPreview' => true,
 ])
 
 @php
-    // Buttons (e.g. Publicar) can sit inside the field, bottom right; leave room for them.
+    // Buttons (e.g. Publicar) sit inside the field's frame, in a row below the text, so long text never runs behind them.
     $hasActions = $actions !== null && trim((string) $actions) !== '';
+    $fieldClass = 'rounded-md border border-gray-300 bg-white dark:border-gray-700 dark:bg-gray-800';
 @endphp
 
 <div x-data="markdownEditor(@js(['allowImage' => $allowImage]))"
@@ -61,9 +63,11 @@
                   class="ml-1 shrink-0 whitespace-nowrap text-sm text-gray-500 dark:text-gray-400">Enviando…</span>
         @endif
 
+        @if ($toolbarPreview)
         <button type="button" @click="toggleMode()"
                 class="ml-auto inline-flex h-9 shrink-0 items-center whitespace-nowrap px-3 text-sm font-medium text-primary-700 hover:bg-primary-50 dark:text-primary-300 dark:hover:bg-gray-700"
                 x-text="mode === 'markdown' ? 'Pré-visualizar' : 'Editar'"></button>
+        @endif
     </div>
 
     @if ($allowImage)
@@ -71,7 +75,8 @@
                @change="onFilePicked($event)" class="hidden">
     @endif
 
-    <div class="relative">
+    <div class="relative{{ $hasActions ? ' ' . $fieldClass . ' focus-within:border-primary-500 focus-within:ring-1 focus-within:ring-primary-500' : '' }}"
+         @if ($hasActions) :class="mode === 'preview' && '!border-transparent !bg-transparent !ring-0'" @endif>
         <textarea
             x-ref="textarea"
             x-show="mode === 'markdown'"
@@ -89,7 +94,7 @@
             {{ $attributes->merge([
                 'rows' => $rows,
                 'placeholder' => $placeholder,
-                'class' => 'block w-full ' . $textareaClass . ($hasActions ? ' pb-16' : '') . ' rounded-md border border-gray-300 bg-white px-3 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100',
+                'class' => 'block w-full ' . $textareaClass . ($hasActions ? ' rounded-t-md border-0 bg-transparent focus:outline-none' : ' ' . $fieldClass . ' focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500') . ' px-3 py-2 font-serif text-[1.2rem] leading-normal text-gray-800 placeholder-gray-400 dark:text-gray-200',
             ]) }}></textarea>
 
         <ul x-show="mentionOpen" x-cloak
@@ -119,12 +124,12 @@
         </ul>
 
         <div x-show="mode === 'preview' && preview" x-cloak x-html="preview"
-             class="md-content {{ $previewClass }} {{ $hasActions ? 'pb-16' : '' }} text-gray-800 dark:text-gray-200"></div>
+             class="md-content {{ $previewClass }} px-3 py-2 text-gray-800 dark:text-gray-200"></div>
         <p x-show="mode === 'preview' && !preview" x-cloak
-           class="{{ $previewClass }} font-serif text-lg italic text-gray-500 dark:text-gray-400">Nada para pré-visualizar.</p>
+           class="{{ $previewClass }} px-3 py-2 font-serif text-[1.2rem] italic text-gray-500 dark:text-gray-400">Nada para pré-visualizar.</p>
 
         @if ($hasActions)
-            <div class="absolute bottom-3 right-3 flex items-center gap-2">{{ $actions }}</div>
+            <div class="flex flex-wrap items-center justify-end gap-2 p-3">{{ $actions }}</div>
         @endif
     </div>
 

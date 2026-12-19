@@ -1329,7 +1329,7 @@ document.addEventListener('alpine:init', () => {
             if (!this.confirmingDiscard) {
                 this.confirmingDiscard = true;
                 clearTimeout(this.confirmTimer);
-                this.confirmTimer = setTimeout(() => (this.confirmingDiscard = false), 4000);
+                this.confirmTimer = setTimeout(() => (this.confirmingDiscard = false), 6000);
                 return;
             }
             this.confirmingDiscard = false;

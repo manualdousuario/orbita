@@ -43,7 +43,7 @@
         overflow-wrap: anywhere;
     }
     .md-content > * + * {
-        margin-top: 0.75em;
+        margin-top: 1.5em;
     }
     .md-content a {
         color: var(--color-primary-600);
@@ -79,7 +79,7 @@
         padding-left: 0.75rem;
     }
     .md-content blockquote > * + * {
-        margin-top: 0.75em;
+        margin-top: 1.5em;
     }
     .dark .md-content blockquote {
         border-left-color: var(--color-primary-700);
