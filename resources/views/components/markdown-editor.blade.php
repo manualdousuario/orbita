@@ -94,7 +94,7 @@
             {{ $attributes->merge([
                 'rows' => $rows,
                 'placeholder' => $placeholder,
-                'class' => 'block w-full ' . $textareaClass . ($hasActions ? ' rounded-t-md border-0 bg-transparent focus:outline-none' : ' ' . $fieldClass . ' focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500') . ' px-3 py-2 font-mono text-sm text-gray-900 placeholder-gray-400 dark:text-gray-100',
+                'class' => 'block w-full ' . $textareaClass . ($hasActions ? ' rounded-t-md border-0 bg-transparent focus:outline-none' : ' ' . $fieldClass . ' focus:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500') . ' px-3 py-2 font-serif text-[1.2rem] leading-normal text-gray-800 placeholder-gray-400 dark:text-gray-200',
             ]) }}></textarea>
 
         <ul x-show="mentionOpen" x-cloak
@@ -124,12 +124,12 @@
         </ul>
 
         <div x-show="mode === 'preview' && preview" x-cloak x-html="preview"
-             class="md-content {{ $previewClass }} text-gray-800 dark:text-gray-200"></div>
+             class="md-content {{ $previewClass }} px-3 py-2 text-gray-800 dark:text-gray-200"></div>
         <p x-show="mode === 'preview' && !preview" x-cloak
-           class="{{ $previewClass }} font-serif text-lg italic text-gray-500 dark:text-gray-400">Nada para pré-visualizar.</p>
+           class="{{ $previewClass }} px-3 py-2 font-serif text-[1.2rem] italic text-gray-500 dark:text-gray-400">Nada para pré-visualizar.</p>
 
         @if ($hasActions)
-            <div class="flex flex-wrap items-center justify-end gap-2 p-3" :class="mode === 'preview' && '!px-0'">{{ $actions }}</div>
+            <div class="flex flex-wrap items-center justify-end gap-2 p-3">{{ $actions }}</div>
         @endif
     </div>
 
