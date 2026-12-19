@@ -105,10 +105,13 @@
                @class([
                    'inline-flex items-center gap-1.5 py-3 text-sm transition-colors',
                    'text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400' => $unread === 0,
-                   'font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300' => $unread > 0,
+                   'font-bold text-gray-900 hover:text-primary-600 dark:text-gray-100 dark:hover:text-primary-400' => $unread > 0,
                ])>
                 @if ($unread > 0)
-                    <x-heroicon-s-chat-bubble-left class="h-5 w-5" aria-hidden="true" />
+                    <span class="relative inline-flex" aria-hidden="true">
+                        <x-heroicon-o-chat-bubble-left class="h-5 w-5 [&_path]:stroke-[2.25]" />
+                        <span class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-red-600 ring-2 ring-gray-50 dark:bg-red-500 dark:ring-gray-950"></span>
+                    </span>
                 @else
                     <x-heroicon-o-chat-bubble-left class="h-5 w-5" aria-hidden="true" />
                 @endif
